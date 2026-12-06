@@ -1,0 +1,701 @@
+================================================================================
+             THE VALLEY  -- working title  --  GAME DESIGN DOCUMENT
+================================================================================
+Version:      0.1  (first written pass, design only, nothing implemented)
+Type:         First-person 3D construction / management / economy game
+Players:      1-4 online co-op (drop-in / drop-out)
+Engine:       Unity 6.6, built-in render pipeline at first, URP later
+Assets:       Realistic props modelled in Roblox Studio, exported to Unity
+Status:       Pre-production. This file is the single source of truth for the
+              design until we split it up.
+
+--------------------------------------------------------------------------------
+0. HOW TO READ THIS DOCUMENT
+--------------------------------------------------------------------------------
+Sections 1-4 are the game. Sections 5-12 are the systems, one per heading,
+each ending with "consequences" (what the player feels) and "numbers"
+(first-pass tuning values, all placeholder until we playtest).
+Sections 13-18 are multiplayer, tech, roadmap and open questions.
+
+Anything marked  [IMPROVED]  is not from the original pitch - it is an addition
+or a fix suggested in this pass. Section 19 lists every one of them together,
+so they are easy to accept or reject.
+
+--------------------------------------------------------------------------------
+1. ONE-LINER
+--------------------------------------------------------------------------------
+You clear an overgrown plot, then build it up layer by layer - foundation,
+frame, roof, wiring, plumbing, insulation, finish - until an inspector signs it
+off. Your tools get bigger, the sites get bigger, and one day a million pierogi
+come out of your own factory.
+
+--------------------------------------------------------------------------------
+2. THE FANTASY
+--------------------------------------------------------------------------------
+"Everything I see, I built."
+
+The player starts in a field that has been abandoned for twenty years: knee-high
+weeds, half-rotten fence posts, a collapsed shed. Six hours later there is a
+lit cabin with hot water, and the player remembers exactly which beam they cut
+short the first time and had to redo.
+
+The pleasure is not the building itself, it is the *transformation* - and the
+knowledge that every layer they laid is doing something measurable: the wiring
+sets how many rooms they can rent, the bathrooms decide their stars, the
+insulation decides their winter bill.
+
+--------------------------------------------------------------------------------
+3. DESIGN PILLARS
+--------------------------------------------------------------------------------
+P1. VISIBLE TRANSFORMATION
+    The land is always the scoreboard. Overgrowth goes down, buildings go up,
+    lights come on at dusk. No numbers-only progress.
+
+P2. TOOLS CHANGE *HOW*, NOT ONLY *HOW FAST*
+    The chainsaw is not "axe, but 3x". It cuts a felled tree into logs fast but
+    gives a worse cut. The excavator digs a foundation in one pass but leaves a
+    surface the player still has to level by hand for full quality.
+    [IMPROVED] Speed and quality are two separate currencies, and the big tools
+    trade one for the other. This is what makes tool progression a decision
+    instead of a straight upgrade.
+
+P3. EVERY LAYER HAS A CLIENT-VISIBLE CONSEQUENCE
+    Foundation -> cracks. Roof -> leaks that damage the finish over time.
+    Electrics -> brownouts and how many rooms may be rented. Plumbing ->
+    bathroom count -> star rating. Insulation -> the heating bill. Finishing ->
+    guest reviews. There are no cosmetic layers.
+
+P4. COOPERATIVE CONSTRUCTION
+    Four people on one building must be genuinely better than one, not just
+    faster at clicking. Different layers can be worked in parallel once their
+    prerequisites are met, so roles emerge naturally: one digs, one frames, one
+    runs cable.
+
+P5. SCALE THAT STAYS READABLE
+    Holiday cabin -> guesthouse -> hotel -> resort. Each tier is the same verb
+    (clear, build, wire, inspect, rent) at a bigger scale with one new system.
+
+--------------------------------------------------------------------------------
+4. THE LOOPS
+--------------------------------------------------------------------------------
+4.1 MICRO LOOP  (30 seconds - 3 minutes)  "one action"
+    Look at thing -> prompt shows tool + expected result -> hold to work ->
+    progress ring fills, quality meter drifts -> material spent / work applied.
+
+4.2 SECTION LOOP  (8 - 25 minutes)  "one part of the building"
+    Clear the patch blocking the section -> collect the dropped materials ->
+    lay the next required layer -> it reports its quality -> fix it now or
+    accept the penalty -> move to the next layer.
+
+    [IMPROVED] Clearing is not busywork that only gates building. Each cleared
+    patch is also the main source of the materials the next section needs, so
+    clearing and building are the same economic action: you cannot build the
+    room without first harvesting the field that hides it.
+
+4.3 SITE LOOP  (1.5 - 5 hours)  "one contract"
+    Accept investor contract (area / rooms / bathrooms / budget / deadline)
+    -> design freely inside those limits (blueprint mode)
+    -> build every section, every layer
+    -> connect power and water to the street
+    -> final inspection: per-layer checklist, then a star rating
+    -> payment + rating bonus (or penalty), reputation changes
+    -> the property joins your portfolio and starts earning rent.
+
+4.4 BUSINESS LOOP  (mid game)  "the restaurant"
+    Restaurant needs a kitchen, a menu, staff and a supplier -> pierogi.
+    By hand first (a few per minute), then dough rollers, then forming
+    machines, then a full line. Sell on site (high margin) or wholesale (bulk).
+    Money from food funds the resort build and the next rebirth.
+
+4.5 META LOOP  (30 - 60 hours)  "the valley"
+    Cabin -> guesthouse -> hotel (elevator, reception) -> resort (pool,
+    restaurant) -> 1,000,000 pierogi sold -> rebirth -> permanent multipliers,
+    harder contracts, everything again but better.
+
+--------------------------------------------------------------------------------
+5. PROGRESSION STRUCTURE
+--------------------------------------------------------------------------------
+5.1 SITE TIERS  (each tier = a location on the same map, unlocked in order)
+--------------------------------------------------------------------------------
+TIER 1  HOLIDAY CABIN
+        Plot:  ~400 m2, overgrown
+        Build: 1 section, 2-3 rooms, 1 bathroom
+        New systems: layers, tools, power, inspection
+        Teaches: everything, at a size where mistakes are cheap
+        Target: 30-60 min first play
+
+TIER 2  GUESTHOUSE
+        Plot:  ~1200 m2
+        Build: 3-4 sections, 6-8 rooms, 2-3 bathrooms, shared kitchen
+        New systems: sections connecting to each other, guest reviews,
+                     seasonality, first staff hire
+        Target: 1.5-2 h
+
+TIER 3  HOTEL
+        Plot:  ~4000 m2
+        Build: 8-12 sections, 20-40 rooms, elevator, reception desk,
+               fire exits, laundry
+        New systems: vertical building, elevator (power hungry), reception,
+                     pierogi restaurant unlocks here
+        Target: 3-5 h per hotel, 2 hotels in the campaign
+
+TIER 4  RESORT
+        Plot:  ~12000 m2
+        Build: hotel + villas + pool + restaurant + car park + landscaping
+        New systems: outdoor works (pool plumbing, terrain), landscaping score,
+                     large-scale clearing with the harvester
+        Target: the campaign finale before rebirth
+
+5.2 UNLOCK ORDER  (tools and layers)
+--------------------------------------------------------------------------------
+Start:        Axe, Hand Saw, Hammer, Screwdriver, Shovel
+Cabin done:   Wheelbarrow, Trailer, Chainsaw
+Guesthouse:   Circular Saw, Pipe Wrench, Multimeter, Wood Chipper
+Hotel:        Excavator, Wire Puller / Cable Reel, Scaffolding
+Resort:       Harvester, Concrete Mixer, Crane for prefab modules
+Restaurant:   Dough Roller -> Pierogi Former -> Fryer Line -> Packing Line
+Rebirth:      all of the above, faster, plus multipliers
+
+5.3 WHY THE PLAYER KEEPS GOING
+--------------------------------------------------------------------------------
+Money is not the only currency. There are four that pull the player forward:
+  1. STAR RATING  - the visible grade of your work (1-5 stars).
+  2. REPUTATION   - unlocks better-paid contracts and more guests.
+  3. TOOLS        - each tier gives a tool that changes the verb.
+  4. THE VALLEY   - the map itself fills with finished buildings.
+[IMPROVED] Add a fifth: THE LEDGER. A permanent in-game book that records every
+property you finished, its stars, its final heating bill, and the review quotes.
+It is the player's own trophy case and costs almost nothing to build.
+
+--------------------------------------------------------------------------------
+6. FIELD CLEARING  (the neglected plot)
+--------------------------------------------------------------------------------
+6.1 WHAT IS ON THE PLOT
+Each buildable section is blocked by an overgrowth patch with an
+OVERGROWTH LEVEL 1-10. The patch is a cluster of prop variants:
+  weeds / tall grass, bramble, saplings, small trees, fallen logs, stumps,
+  rocks, scrap metal, bricks and rubble from the old shed, rubbish.
+
+6.2 HOW IT IS CLEARED
+The player works the patch with the right tool; the patch loses integrity;
+when it is gone it leaves a PILE (not a spray of loose items) that the player
+collects, or that the trailer loads automatically later.
+
+  Overgrowth 1-3   axe, machete, hands           ~20 s
+  Overgrowth 4-6   hand saw + axe                ~60 s
+  Overgrowth 7-8   chainsaw                      ~90 s
+  Overgrowth 9-10  excavator / harvester         ~5 min by hand, ~20 s machine
+
+[IMPROVED] Piles instead of item spam. One interaction collects a pile of 5-15
+units. In co-op this removes the "walk around picking up 200 twigs" phase that
+kills pacing.
+
+[IMPROVED] The Wood Chipper is a *conversion* tool, not a bigger axe. Branches
+fed into it become mulch and wood chips. Chips are the cheap insulation
+material for Tier 2+, mulch raises the garden / landscaping score. This gives
+the chipper a job the chainsaw cannot do.
+
+6.3 WHAT DROPS  (materials, approximate)
+  wood logs, planks, branches -> lumber for structure and finishing
+  stone, rubble              -> foundation aggregate
+  bricks                     -> extra sections (see 7.4)
+  scrap metal, nails         -> electrics, plumbing fittings
+  gravel                     -> foundations, paths, car park
+  mulch, chips               -> insulation, landscaping
+  flowers, weeds             -> compost, garden decoration  [IMPROVED]
+
+[IMPROVED] Flowers are collectible, but only ever useful for the garden /
+landscaping score - never as build materials. Keeping the original rule
+("collect materials, not flowers") but giving flowers a second life avoids the
+feeling that half the map is junk the game refuses to let you use.
+
+6.4 CLEARING AS AN ECONOMY
+Clearing is the cheapest source of materials; buying from the builder's merchant
+is the fast source at 2-3x the price. Every contract therefore contains a
+private decision: spend time or spend money. Machines buy time with fuel
+and maintenance.
+
+Numbers: a Tier 1 patch yields ~60 units of mixed material (worth ~1,200);
+the same bought costs ~2,800. A cabin needs ~180 units.
+
+--------------------------------------------------------------------------------
+7. CONSTRUCTION  (the heart of the game)
+--------------------------------------------------------------------------------
+7.1 THE NINE LAYERS  (strict order, per section)
+--------------------------------------------------------------------------------
+Every section (a room, a wing, a whole small building) carries the same nine
+layers. A layer can only start when its prerequisites are complete.
+
+  L1 FOUNDATION     dig, level, pour/set. Quality = levelness + depth.
+  L2 STRUCTURE      frame, posts, beams, floor deck. Quality = alignment.
+  L3 ROOF           rafters, sheathing, covering. Quality = watertightness.
+  L4 WALLS          exterior + interior walls, windows, doors. Quality =
+                    airtightness and squareness.
+  L5 ELECTRICS      cable runs, sockets, switches, breaker panel, load calc.
+  L6 PLUMBING       supply, drain, fixtures, water heater. Adds bathrooms.
+  L7 INSULATION     walls, ceiling, floor; material choice matters.
+  L8 FINISHING      plaster, paint, floor, trim, furniture, lighting.
+  L9 INSPECTION     an inspector walks the section with a checklist.
+
+Prerequisites: L1 -> L2 -> L3 -> L4, then L5, L6, L7 may be done in ANY order
+(and in parallel by different players), then L8 requires L5+L6, and L9 requires
+all of them. Parallelism is the co-op design.
+
+[IMPROVED] The original pitch lists layers; this version makes L5/L6/L7 legally
+parallel, which is what turns four players into a real crew instead of a queue.
+
+7.2 CONSEQUENCE TABLE  (this is the design, everything else is presentation)
+--------------------------------------------------------------------------------
+  FOUNDATION low quality
+     -> structure quality is capped (a bad base limits what you can frame on it)
+     -> visible cracks appear over time
+     -> inspection deducts; rework costs 40% of the layer's original materials
+
+  STRUCTURE low quality
+     -> roof and walls inherit a quality cap
+     -> doors/windows fit badly: wall quality -20
+     -> if < 35, the inspector fails the section outright (must rebuild it)
+
+  ROOF low quality
+     -> WATER INGRESS: a hidden timer starts. Every in-game week, the
+        section's Finishing and Insulation quality decay by 1-4 points until
+        the roof is repaired. This is the only system that actively punishes
+        a finished, rented property - the leak shows up as a bad review first.
+
+  WALLS low quality
+     -> heating bill penalty (draughts, +10-25%)
+     -> noise rating down (thin walls = bad reviews in the guesthouse/hotel)
+
+  ELECTRICS low quality
+     -> fewer usable circuits -> fewer rentable rooms (see 8.1)
+     -> brownout events at evening peak: lights flicker, guests complain
+     -> if a run is wrongly connected, that room is dead until reworked
+
+  PLUMBING low quality
+     -> bathroom count is only counted at full quality. A half-built bathroom
+        still costs its footprint but gives no rating.
+     -> leaks: slow money drain per week and a review hit
+
+  INSULATION low quality
+     -> heating bill scales almost linearly with it (see 8.3)
+
+  FINISHING low quality
+     -> the star rating of the property is capped
+     -> guest reviews: the finishing score is the single largest term
+
+  INSPECTION
+     -> checklist of 8-14 items per section; each failed item is a stated
+        penalty and a stated fix. The report is the game's "grade sheet".
+
+7.3 WORK, QUALITY AND TOOLS
+--------------------------------------------------------------------------------
+Every hold-to-work action adds WORK to a layer and a QUALITY SAMPLE to that
+layer's running average:
+
+  quality sample = base (skill/none) x tool multiplier x layer multiplier
+
+  hand tools:   slow work rate, quality multiplier 1.00-1.10
+  mid tools:    fast, quality 0.85-0.95
+  heavy tools:  very fast, quality 0.55-0.75, needs a finishing pass
+
+  Example, structure of a 16 m2 section: 320 work units.
+    Hand saw + hammer  1.0 u/s, quality 1.0   -> 320 s, quality 100
+    Circular saw       2.6 u/s, quality 0.9   -> 123 s, quality 90
+    Prefab module      8.0 u/s, quality 0.7   ->  40 s, quality 70 + rework
+
+[IMPROVED] The quality penalty is loud and visual, not hidden in a number:
+a rushed joint is visibly crooked, the inspector names it, and the review text
+("the door of room 4 does not close") quotes it. Consequences must be legible
+or players just feel cheated.
+
+7.4 BRICKS AND EXTRA SECTIONS
+Bricks, and later prefab modules, only drop from specific sources (old sheds,
+rubble piles, deliveries) and are the material for EXTRA sections - the ones the
+investor did not ask for. Extra rooms mean more rent, or a bigger restaurant.
+So bricks are the "build beyond the contract" currency. [IMPROVED] This turns a
+resource on the pitch into a real strategic choice: finish on budget, or spend
+found materials on a room that earns forever.
+
+7.5 BLUEPRINT MODE
+Before building a section the player places it: grid-snapped rectangle or L
+shape, walls auto-generated as a prefab ring, doorways cut where the player
+clicks. Investor constraints are drawn as red/green overlays live:
+  "floor area 74 / 80-110 m2"  "rooms 3 / 4-6"  "bathrooms 1 / 2+"
+Design freedom means the game never says *where* a room is - only how much and
+how many.
+
+--------------------------------------------------------------------------------
+8. THE FOUR LIMITS  (power, bathrooms, insulation, budget)
+--------------------------------------------------------------------------------
+8.1 POWER  -> how many rooms you may rent
+--------------------------------------------------------------------------------
+The mains feed gives a fixed supply (Tier 1: 10 kW, Tier 2: 25 kW,
+Tier 3: 60 kW, Tier 4: 150 kW, upgradeable for money).
+Consumers: room circuit 1.2 kW, bathroom 1.5 kW (heater), kitchen 6 kW,
+restaurant 12 kW, elevator 8 kW, laundry 5 kW, pool pump 9 kW.
+If connected load > supply, the excess rooms are marked "no circuit" and cannot
+be rented. The breaker panel shows the arithmetic; a brownout is a consequence,
+not a mystery.
+
+  Implementation note: this is a pure number check at inspection and an event
+  at evening peak. It does not need a real electrical simulation - but the
+  player must wire each room physically, so the number is always visible.
+
+8.2 BATHROOMS  -> star rating
+--------------------------------------------------------------------------------
+Bathrooms per bedroom, counted only at full plumbing quality:
+  3 stars: 1 bathroom per 3 rooms
+  4 stars: 1 per 2 rooms, at least one with a bath
+  5 stars: 1 per 1.5 rooms, plus a separate guest WC
+A property below the ratio for its target stars simply cannot reach that star
+rating - the inspector says so, the contract may fail on that line only.
+
+8.3 INSULATION  -> the heating bill
+--------------------------------------------------------------------------------
+Monthly heating cost = floorArea x (1 - insulationFactor) x seasonFactor x rate
+  insulationFactor 0..1 from the insulation layer's quality and material
+  seasonFactor: winter 1.8, autumn 1.2, spring 1.0, summer 0.15
+  rate: 0.9 per m2 per month at zero insulation (placeholder)
+
+An uninsulated 80 m2 cabin in winter costs ~130/month; insulated ~30.
+The HUD shows a FORECAST while the player still can change the material, and
+the bill is a visible line in the monthly statement. A high bill is the most
+"real consequence" the game can deliver cheaply, so it gets a chart.
+
+8.4 BUDGET AND DEADLINE  -> the investor contract
+--------------------------------------------------------------------------------
+Each contract defines: target floor area range, rooms, bathrooms, minimum stars,
+budget (spend cap or advance), deadline (in-game days), optional style tag.
+  Over budget        -> the overrun is deducted from the reward
+  Missed deadline    -> reward scaled down per day late, reputation hit
+  Under budget       -> kept money is profit
+  Exceeded spec      -> bonus per extra room/star
+  Style mismatch     -> small score penalty only (never a hard fail)
+
+[IMPROVED] CHANGE ORDER EVENT: mid-build the investor may ask for one extra
+bathroom / a reception / a bigger kitchen, with a small extra payment and a
+3-day deadline extension. The player accepts or refuses (refusing is a small
+reputation penalty). This is the cheapest way to make a contract feel alive,
+and it forces re-planning instead of executing a plan.
+
+--------------------------------------------------------------------------------
+9. ECONOMY
+--------------------------------------------------------------------------------
+9.1 MONEY SOURCES
+  contract completion (reward + bonuses - penalties)
+  nightly rent (occupancy x nightly rate x nights in month)
+  restaurant: pierogi sold on site, and wholesale
+  rebirth perks / investments [IMPROVED] one late-game passive: a share in
+  the builder's merchant, bought once, pays a small % monthly
+
+9.2 MONEY SINKS
+  materials bought (not collected), tools, machine fuel and maintenance,
+  loan interest and repayment, staff wages, heating, repairs,
+  building permits for extra sections, restaurant equipment, rebirth costs.
+
+9.3 THE STARTING LOAN  (required, not optional)
+5,000 at 4% annual, repayable in 12 in-game months (about 430/month). The first
+cabin cannot be finished without spending most of it. This is the game's
+opening pressure: the player *must* finish Tier 1 in time to start earning.
+
+9.4 SEASONALITY
+Four seasons, 7 in-game days each (28-day year), one day = ~12 real minutes
+at default pace, adjustable. Bookings scale with season; construction is slower
+in winter (ground frozen: foundation work x1.5 slower) but materials are cheaper.
+[IMPROVED] Seasonality is the reason to finish a building before summer, and the
+reason a leak found in autumn is urgent. It links every system to a clock.
+
+9.5 GUEST REVIEWS
+Reviews are generated from the property's sub-scores plus recent events:
+  text templates keyed to the worst sub-score ("The walls are paper thin.")
+  stars per review 1-5, an average feeds reputation
+  reputation gates contract quality and nightly rate multiplier (0.8x - 1.4x)
+A review is a sentence the player can act on. No review should ever be a number
+with no cause.
+
+9.6 PROPERTY VALUATION / EXIT
+Finished properties can be sold (for cash, at a value from stars + area +
+occupancy) or kept for income. Selling frees a plot for the next tier.
+[IMPROVED] This gives the player a way out of a badly built property instead of
+being stuck with a 2-star hotel forever.
+
+--------------------------------------------------------------------------------
+10. THE RESTAURANT AND THE PIEROGI FACTORY
+--------------------------------------------------------------------------------
+10.1 WHY IT EXISTS
+The restaurant is not a minigame bolted on. It is the answer to "what do I do
+with all this money and all these buildings": it converts a finished kitchen
+into a production chain, and the chain is what carries the second half of the
+game.
+
+10.2 UNLOCK
+The first hotel contract unlocks the pierogi storyline: a visiting investor
+tastes a pierogi, orders 500, and the player must deliver. Recipes unlock
+through play (deliveries, contracts, staff, and the Ledger milestones).
+
+10.3 RECIPES  (each: ingredients, unlock, sell price, prep time)
+  Ruski        potato, cheese, onion, dough      unlocked at first order
+  Mushroom     forest mushroom, onion, dough     after 100 sold
+  Cabbage      cabbage, mushroom, onion          after 400 sold
+  Sweet cheese cheese, sugar, vanilla, dough     after first 3-star hotel
+  Blueberry    blueberry, sugar, dough           summer season only
+  Meat         pork, beef, onion, dough          after first rebirth
+  Seasonal / regional specials                   rotating, event-driven
+[IMPROVED] Recipe unlocks are tied to *selling*, not to a level bar: the factory
+teaches itself. Only 2-3 ingredients per recipe keeps it readable.
+
+10.4 THE PRODUCTION LADDER  (the "same job, less time" pillar in food form)
+  Stage 0  by hand: table, rolling pin, pot.        ~6 pierogi/min, 1 worker
+  Stage 1  dough roller + press                       ~20/min
+  Stage 2  forming machine + conveyor                 ~60/min
+  Stage 3  full line: mixer, former, cooker, packer   ~240/min
+  Stage 4  automated factory + second shift           ~900/min
+Each stage is built with the same layer system (a machine room is a section
+with power and plumbing). Automation is built, not bought.
+
+10.5 SELLING
+  on site    - restaurant seats x turns per evening, highest margin, needs
+               staff, kitchen quality affects review score
+  wholesale  - bulk contracts, lower margin, no staff needed, steady
+  export     - late game, needs a packing line and a truck
+
+10.6 THE 1,000,000 MILESTONE
+The counter is total pierogi sold, ever, across rebirths. At 1,000,000 the game
+does NOT end: it unlocks REBIRTH (section 11). The UI treats it as a legend
+("The Valley Has Eaten a Million Pierogi") with a party in the restaurant.
+[IMPROVED] The number is a throughput puzzle, not a grind: 1M at 240/min is
+~70 in-game hours of factory time, and the design intent is that the player
+automates so the factory runs while they build. A visible "pierogi per second"
+readout makes the goal feel like engineering, not clicking.
+
+--------------------------------------------------------------------------------
+11. REBIRTH
+--------------------------------------------------------------------------------
+After 1,000,000 pierogi sold, the player may rebirth:
+  - cash, plots, properties, staff reset
+  - tools reset to hand tools (the toy loop is good, play it again)
+  - permanent bonuses are kept and improved:
+      build speed +10% per rebirth
+      material yield from clearing +10% per rebirth
+      quality floor +5 per rebirth (rushed work is less punishing)
+      starting loan +2,000 per rebirth, interest -0.25% per rebirth
+      pierogi throughput +15% per rebirth
+      one "legacy" tool unlocked immediately (player picks)
+  - contract pool gains harder, better-paid variants
+  - next rebirth requires 2M, then 4M, then 8M pierogi
+Rebirth is a choice, not a wall: a player who wants to keep building the valley
+can simply not rebirth.
+
+--------------------------------------------------------------------------------
+12. FIRST-PERSON INTERACTION AND TOOLS
+--------------------------------------------------------------------------------
+12.1 PLAYER
+First person, no jump-heavy platforming, walk 4.2 m/s, sprint 6.0, crouch.
+Two hands: one holds the tool, the other can carry one material stack.
+Carry capacity limits how much the player hauls, which is what makes the
+wheelbarrow, then the trailer, then the truck matter.
+
+12.2 INTERACTION MODEL
+A single crosshair interact, one contextual prompt:
+  "[Hold LMB] Saw the beam  (Hand Saw)  -  quality: good"
+The prompt always names the tool and the expected quality. Holding LMB works.
+RMB inspects (shows the layer's current quality and known defects).
+E places / picks up. Tab opens the tool wheel, B the build book.
+
+12.3 TOOL LIST
+  Axe            clearing, felling, chopping
+  Hand Saw       boards, beams, precise cuts (high quality)
+  Hammer / Nails framing, sheathing
+  Screwdriver    sockets, switches, panels, "screw by screw" wiring
+  Shovel         footings, trenches, landscaping
+  Wheelbarrow    hauling small loads
+  Trailer        attach to vehicle, haul piles automatically
+  Chainsaw       fast felling and rough cuts (low quality)
+  Circular Saw   fast straight cuts, mid quality
+  Wood Chipper   branches -> chips / mulch
+  Pipe Wrench    plumbing joints
+  Multimeter     diagnose wiring, find a dead circuit
+  Cable Reel     pull runs through walls, per room
+  Excavator      foundation digs, stumps, rocks, terrain
+  Harvester      mass clearing of large fields
+  Concrete Mixer foundation volumes, paths
+  Crane          place prefab modules on Tier 4
+
+12.4 WIRING "SCREW BY SCREW"  (the identity mechanic)
+A room's electrical layer is not one action. It is:
+  1. place the breaker slot in the panel (screwdriver, 2 screws)
+  2. pull a cable run from panel to room (cable reel, length is a resource)
+  3. place each socket and switch (screwdriver, 2 screws each)
+  4. terminate the ends at the panel (screwdriver, 4 screws)
+  5. test with the multimeter: a wrong terminal shows a fault, not a number
+A 3-socket room is ~18 screws and about 90 seconds with hand tools, ~35 s with
+the cable reel and a powered screwdriver. This is deliberately the slowest
+layer, and it is the layer most worth investing power capacity into.
+[IMPROVED] Scope guard: this is a *fixed set of interactions with a satisfying
+feel*, not a free-form cable physics simulation. Physics cables are a month of
+work and a source of bugs; a spline-drawn cable plus discrete socket points
+reads as the same thing and is testable.
+
+--------------------------------------------------------------------------------
+13. MULTIPLAYER
+--------------------------------------------------------------------------------
+13.1 SHAPE
+1-4 players, co-op, no PvP. Host-authoritative session (host = one of the
+players), LAN and online. Drop-in / drop-out at any time.
+[IMPROVED] Recommend Unity Netcode for GameObjects + Unity Transport,
+relay/server hosting added later. It fits the GameObject workflow and the team
+is small; a deterministic lockstep or custom UDP stack is out of scope.
+
+13.2 WHAT MUST BE SYNCED
+  world seeds and cleared patches     (state, not per-prop)
+  section layer states + quality      (small structs, authoritative on host)
+  placed props / furniture            (spawn + transform, owner writes)
+  player transform, held tool, carry  (owner-authoritative, cheap)
+  economy, contracts, reviews         (host only, clients read)
+  wiring points installed             (bitmask per room - deliberately cheap)
+Nothing about the visual props is authoritative; the host owns the truth and
+clients render it. That is what keeps 4-player building cheap.
+
+13.3 CO-OP SPECIFICS
+  shared wallet, per-player contribution tracked and shown ("Marta: 34%")
+  any player may work any layer, no ownership locks
+  the host can toggle "guest permissions" (build / rent / restaurant) for
+  a session with friends-of-friends
+  a "call" ping marks a spot for the others
+  pauses do not stop the world; the world runs while anyone is in session
+
+13.4 RISKS
+Late join must reconstruct section state from host data, not from replaying
+actions. The single biggest multiplayer bug class in this genre is "client saw
+a room that the host says is not finished". Layer state, not props, is truth.
+
+--------------------------------------------------------------------------------
+14. UX / UI
+--------------------------------------------------------------------------------
+  HUD: money, date + season, star rating of the current property, pierogi/sec,
+       carried tool, carry load
+  Build Book (B): the nine layers as a checklist per section, each line showing
+       quality, defects and the required tool. This is the player's map.
+  Phone (P): contracts, guests, staff, loans, restaurant menu, Ledger
+  Prompt line: always "action - tool - expected quality"
+  Inspector report: a paper-like sheet, per layer, pass/fail, penalty, fix
+  Monthly statement: a single page with income, heating, staff, loan, net
+                     [IMPROVED] and a small chart of the last 4 months
+  Accessibility: adjustable hold-to-work speed, no colour-only states,
+                 subtitles, UI scale, reduced camera bob, remappable keys.
+
+--------------------------------------------------------------------------------
+15. AUDIO AND ART DIRECTION
+--------------------------------------------------------------------------------
+  Diorama realism: slightly toy-like proportions, realistic materials.
+  Palette: overgrown green -> cut wood -> warm interior light.
+  Season palette shift is the cheapest way to sell time passing.
+  Audio: hand tools are the loudest thing in the game at the start; machines
+  gradually replace them, and that change is the sound of progress.
+  Ambient: birds and wind in spring/summer, wind and creaking in winter.
+
+--------------------------------------------------------------------------------
+16. TECHNICAL PLAN (Unity)
+--------------------------------------------------------------------------------
+  Unity 6.6 (Supported release), built-in RP for the prototype, URP before
+  Tier 3. 6.7 is the next LTS - the upgrade path is 6.6 -> 6.7 LTS, and nothing
+  in the project is tied to a 6.x patch.
+  Assembly definition per module (Core, Building, Tools, Economy, Cooking,
+  Networking) so compile times stay low.
+  Data-driven: ScriptableObjects for layers, tools, recipes, contracts.
+  Save: JSON snapshot of world state (sections, patches, economy, progression),
+  written atomically (temp file + rename), versioned with a schema number.
+  Networking: NGO; host-authoritative; section state is the sync unit.
+  Performance budget: 60 fps on a mid GPU at Tier 3 (40 rooms, ~120k tris of
+  props). Props are low-poly Roblox exports - an advantage, not a limitation.
+  Asset pipeline: see Docs/ASSET_PIPELINE.md.
+
+--------------------------------------------------------------------------------
+17. ROADMAP  (milestones with acceptance criteria)
+--------------------------------------------------------------------------------
+M0  Repo + project skeleton                      [this pass]
+    Unity project opens, folders exist, design doc exists.
+M1  Grey-box yard
+    One scene, first-person controller, one overgrown patch that can be cleared
+    with the axe and gives one material. Placeholder cubes only.
+M2  One section, one layer
+    Foundation + structure on a 4x4 m section with work progress and quality.
+    ACCEPTANCE: I can build a floor and four posts and see a quality number.
+M3  All nine layers on a single-section cabin
+    Wiring and plumbing as fixed interactions, insulation, finish, inspection
+    report, star rating. Placeholder art.
+    ACCEPTANCE: a complete playable cabin, ~20 min.
+M4  Economy pass
+    Loan, materials, shop, monthly statement, heating bill, rent.
+M5  Multiplayer spike  (do this EARLY, it is the risk)
+    Two clients, one section, layer state synced, drop-in.
+    ACCEPTANCE: two players finish the same cabin together, no divergence.
+M6  Art pass with real Roblox exports, Tier 1 only
+M7  Tier 2 + guest reviews + seasonality + contracts
+M8  Tier 3 + hotel + restaurant + pierogi ladder
+M9  Tier 4, rebirth, Ledger, polish
+
+--------------------------------------------------------------------------------
+18. RISKS AND MITIGATIONS
+--------------------------------------------------------------------------------
+  R1 Custom building + multiplayer is the hardest combination in this genre.
+     -> Spike multiplayer at M5, before content. Do not build Tier 2 first.
+  R2 The wiring minigame could become tedium at hotel scale (40 rooms).
+     -> Later tools must collapse it (cable reel + powered driver + "pull all
+        runs on this floor"), and prefab room kits must be buyable.
+  R3 Roblox assets may not survive export (unions, SurfaceAppearance, scale).
+     -> Test one full building export in M1, before any art-dependent work.
+  R4 1,000,000 pierogi could read as a grind.
+     -> Automate early, show pps, make the restaurant the fun part and the
+        factory the thing that runs in the background.
+  R5 Scope: 4 tiers + restaurant + rebirth is a 2-3 year solo project.
+     -> Ship Tier 1-2 as a complete game first ("The Cabin"), then expand.
+  R6 Quality numbers can feel arbitrary.
+     -> Every number must be shown, named and fixable. No hidden dice.
+
+--------------------------------------------------------------------------------
+19. CHANGES MADE IN THIS PASS  (the "slightly improve it" list)
+--------------------------------------------------------------------------------
+ 1. Tool speed and quality are separate currencies; heavy tools need a
+    finishing pass. (P2, 7.3)
+ 2. Clearing yields piles, not loose item spam. (6.2)
+ 3. Clearing materials are the main build supply, so clearing and building are
+    one economy, not two chores. (4.2, 6.4)
+ 4. The chipper converts branches to insulation/landscaping, giving it a
+    unique role. (6.2)
+ 5. Flowers become compost/garden score instead of dead junk. (6.3)
+ 6. Electrical, plumbing and insulation layers may run in parallel, which makes
+    co-op roles real. (7.1)
+ 7. Roof quality causes water ingress that decays finish and insulation over
+    time - consequences continue after the build. (7.2)
+ 8. Foundation quality caps structure quality (bad base limits the frame). (7.2)
+ 9. Bricks are the "build beyond the contract" currency. (7.4)
+10. Change-order events mid-contract. (8.4)
+11. Property sale / exit, so a bad build is not a life sentence. (9.6)
+12. Recipe unlocks tied to pierogi sold, not a level bar. (10.3)
+13. Rebirth bonuses explicitly listed and scaled (2M, 4M, 8M). (11)
+14. Wiring specified as fixed interactions + spline visuals, not cable physics.
+    (12.4)
+15. Multiplayer sync unit is layer state, not props. (13.2, 13.4)
+16. The Ledger as a permanent trophy case. (5.3)
+17. Monthly statement with a chart, so the heating bill is legible. (14)
+18. Accessibility section. (14)
+19. Roadmap with a multiplayer spike before content, and a "ship Tier 1-2"
+    scope cut. (17, R5)
+20. All tunable numbers centralised in code (GameConstants.cs).
+
+--------------------------------------------------------------------------------
+20. OPEN QUESTIONS FOR THE OWNER
+--------------------------------------------------------------------------------
+ Q1 Max players: 4 assumed. Confirm 2 or 4?          (13.1)
+ Q2 Platform: PC (Windows) only for now?             (16)
+ Q3 Units: metric, metres and m2?                    (assumed yes)
+ Q4 UI language: English first, Polish later?        (14)
+ Q5 Money: real currency name, or a neutral "credits"? (9)
+ Q6 Monetisation: none planned (premium)?            (out of scope for now)
+ Q7 Should tools survive rebirth? (currently reset)   (11)
+ Q8 Roblox export test: which building should we try first? (18 R3)
+
+================================================================================
+END OF DOCUMENT
+================================================================================
