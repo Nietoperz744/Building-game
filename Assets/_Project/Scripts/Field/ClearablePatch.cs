@@ -84,10 +84,13 @@ namespace BuildingGame.Field
 
             if (pileVisual != null) pileVisual.SetActive(true);
 
-            foreach (var renderer in GetComponentsInChildren<Renderer>())
-            {
-                renderer.enabled = false;
-            }
+            // Only the patch itself disappears. Disabling every child renderer
+            // also switched off the pile that was just revealed.
+            var ownRenderer = GetComponent<Renderer>();
+            if (ownRenderer != null) ownRenderer.enabled = false;
+
+            var ownCollider = GetComponent<Collider>();
+            if (ownCollider != null) ownCollider.enabled = false;
 
             enabled = false;
         }

@@ -201,7 +201,9 @@ namespace BuildingGame.UI
             model.ToolQuality = tool != null ? QualityWord(tool) : string.Empty;
 
             model.Prompt = interactor != null ? interactor.CurrentPrompt : string.Empty;
-            model.HoldProgress01 = holdProgress01;
+            model.HoldProgress01 = interactor != null
+                ? Mathf.Max(holdProgress01, interactor.HoldProgress01)
+                : holdProgress01;
 
             model.CarryUnits = CountCarried();
             model.CarryCapacity = Mathf.RoundToInt(GameConstants.CarryCapacityUnits);
@@ -209,18 +211,7 @@ namespace BuildingGame.UI
 
         private int CountCarried()
         {
-            if (inventory == null) return 0;
-
-            int total = 0;
-            var stacks = inventory.Stacks;
-            if (stacks == null) return 0;
-
-            for (int i = 0; i < stacks.Count; i++)
-            {
-                total += stacks[i].Amount;
-            }
-
-            return total;
+            return inventory != null ? inventory.Total : 0;
         }
 
         private void PushToView()

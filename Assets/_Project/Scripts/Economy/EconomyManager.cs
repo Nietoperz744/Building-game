@@ -41,7 +41,7 @@ namespace BuildingGame.Economy
         public Season CurrentSeason => season;
         public float Reputation => reputation;
 
-        public float MonthlyInterest => loanBalance * 0.04f / 12f;
+        public float MonthlyInterest => loanBalance * Core.GameConstants.LoanAnnualInterestRate / 12f;
 
         public float MonthlyInstalment => monthsRemaining > 0 ? loanBalance / monthsRemaining : 0f;
 

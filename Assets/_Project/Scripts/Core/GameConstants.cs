@@ -64,20 +64,56 @@ namespace BuildingGame.Core
         // ------------------------------------------------------------------
         // Player movement (defaults; every value is also exposed on the component)
         // ------------------------------------------------------------------
-        public const float WalkSpeed = 4.2f;
-        public const float SprintSpeed = 6.6f;
-        public const float GroundAcceleration = 45f;
-        public const float GroundDeceleration = 55f;
+        public const float WalkSpeed = 4.4f;
+        public const float SprintSpeed = 7f;
+        public const float GroundAcceleration = 42f;
+        public const float GroundDeceleration = 38f;
+
+        /// <summary>Air acceleration only steers; it never brakes, so jumps keep momentum.</summary>
+        public const float AirAcceleration = 14f;
+
+        /// <summary>Legacy factor kept for tuning comparisons; the motor uses AirAcceleration.</summary>
         public const float AirControlFactor = 0.3f;
+
         public const float Gravity = -24f;
         public const float MaxFallSpeed = 40f;
-        public const float JumpHeight = 1.1f;
+        public const float JumpHeight = 1.15f;
         public const float CoyoteTime = 0.12f;
         public const float JumpBufferTime = 0.12f;
 
-        /// <summary>Degrees of view rotation per pixel of mouse movement.</summary>
-        public const float MouseSensitivity = 2.2f;
+        /// <summary>Ceiling on the visual offset used to smooth a stair step up.</summary>
+        public const float StepSmoothingMaxStep = 0.5f;
+
+        /// <summary>How fast the smoothed step offset returns to zero.</summary>
+        public const float StepSmoothingRate = 12f;
+
+        // ------------------------------------------------------------------
+        // Look (design doc 12.2)
+        //
+        // Mouse movement arrives as a count, not as the gap between two frames.
+        // 0.042 degrees per count is roughly one 180-degree turn per 21 cm of
+        // mouse travel at 800 counts per inch; the old 2.2 per *pixel* turned
+        // 180 degrees in about 8 cm. Sensitivity is a multiplier on top of this.
+        // ------------------------------------------------------------------
+        public const float LookDegreesPerCount = 0.042f;
+        public const float LookSensitivityDefault = 1f;
+        public const float LookSensitivityMin = 0.1f;
+        public const float LookSensitivityMax = 4f;
+
+        /// <summary>Sub-frame smoothing of the look delta; 0 is raw.</summary>
+        public const float LookSmoothingSeconds = 0.03f;
         public const float MaxPitchAngle = 85f;
+
+        // ------------------------------------------------------------------
+        // Camera feel
+        // ------------------------------------------------------------------
+        public const float FieldOfView = 72f;
+        public const float SprintFieldOfView = 78f;
+        public const float FieldOfViewLerpSeconds = 0.18f;
+        public const float HeadBobAmplitude = 0.018f;
+        public const float HeadBobFrequency = 9.5f;
+        public const float HeadBobSideScale = 0.55f;
+        public const float LandingDipScale = 0.012f;
 
         // ------------------------------------------------------------------
         // Wiring (design doc 12.4) - the identity mechanic

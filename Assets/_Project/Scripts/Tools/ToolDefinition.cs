@@ -1,4 +1,5 @@
 using System;
+using BuildingGame.Core;
 using UnityEngine;
 using BuildingGame.Building;
 
@@ -47,6 +48,9 @@ namespace BuildingGame.Tools
         [Tooltip("Quality multiplier: 1.0 is a clean hand job, 0.6 is a chainsaw rush.")]
         [Range(0.3f, 1.2f)]
         public float qualityMultiplier = 1f;
+
+        [Tooltip("Seconds between two hold-to-work actions with this tool.")]
+        public float actionInterval = GameConstants.WorkSwingSeconds;
 
         [Tooltip("Powered driver or reel: two screws per action instead of one.")]
         public bool powerTool;

@@ -80,5 +80,16 @@ namespace BuildingGame.Field
         }
 
         public IReadOnlyList<MaterialStack> Stacks => stacks;
+
+        /// <summary>Everything carried, in units. Feeds the HUD carry bar.</summary>
+        public int Total
+        {
+            get
+            {
+                int total = 0;
+                for (int i = 0; i < stacks.Count; i++) total += stacks[i].Amount;
+                return total;
+            }
+        }
     }
 }

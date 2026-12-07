@@ -47,6 +47,38 @@ is off. `InputSystemPlayerInput` builds its action map in code — no
 `.inputactions` asset to lose, and rebinding can be added later without touching
 the motor.
 
+## Starting the game
+
+**Building Game → Build Game Scenes** writes both scenes and puts them in
+build order: `Scenes/MainMenu.unity` first, `Scenes/Yard.unity` second, so
+pressing Play in the editor (or launching a build) opens the title screen.
+
+`Building Game → Create Main Menu Scene` rebuilds only the menu. The menu is a
+paper card over a dim diorama of the plot, with three choices — *Start the job*,
+*How to play*, *Leave for today* — and a day-one briefing that says what the
+first job is before the yard loads. It is UI Toolkit like the HUD:
+`Assets/_Project/UI/Menu/MainMenu.uxml` + `MainMenu.uss`, driven by
+`MainMenuController`.
+
+Display type is **Alfa Slab One** (SIL OFL, in `UI/Fonts/`), the closest open
+cousin of Cooper Black: heavy, rounded and warm, with body copy left in the
+default face so it stays readable.
+
+## Controls
+
+| | |
+|---|---|
+| Move | WASD / arrows / left stick |
+| Look | mouse / right stick |
+| Sprint | Shift / stick click |
+| Jump | Space / south button; hold it to keep hopping |
+| Use | hold LMB or E, at the tool's own cadence |
+| Tools | 1-9 on the belt, mouse wheel cycles |
+
+Look sensitivity is `FirstPersonLook.sensitivity` (0.1-4), a multiplier on
+`GameConstants.LookDegreesPerCount`. It is degrees per mouse *count*, not per
+pixel, so the feel does not change with frame rate.
+
 ## The map (where to build)
 
 A Unity "map" is just a scene, and a scene's contents are the **Hierarchy**
@@ -65,6 +97,19 @@ creates:
 `Building Game → Open Greybox Yard Scene` reopens it. The builder is a
 generator: re-running it replaces the scene, so hand-edited geometry belongs in
 a copy (or in prefabs).
+
+## The opening
+
+The yard opens on a four-shot cinematic (`Scripts/Cinematic/OpeningCinematic`):
+high wide over the fence, a low pass along the overgrown patches, a ground-level
+push at the cabin frame, then a pull-back that lands exactly on the player's eye.
+Letterbox bars, a black veil and one caption per shot come from
+`UI/Cinematic/Cinematic.uxml`; the HUD is hidden until it ends. The last shot is
+derived from the real camera transform at runtime, so moving the spawn point
+does not break the hand-off.
+
+Skip with Space, Escape, left mouse or gamepad south (armed after one second).
+Set `OpeningCinematic.playOnStart` off to walk straight into gameplay.
 
 ## Wiring and the HUD
 
@@ -106,8 +151,11 @@ Assets/_Project/
                     BreakerPanel, Multimeter, WiringJob
     UI/             HudModel, HudController
     Player/         input contract, Input System source, motor, look, driver
-  Editor/           editor-only tooling (greybox scene builder)
+  Editor/           editor-only tooling (greybox scene builder, menu builder)
   UI/Hud/           Hud.uxml + Hud.uss (UI Toolkit, runtime HUD)
+  UI/Menu/          MainMenu.uxml + MainMenu.uss (title screen)
+  UI/Cinematic/     Cinematic.uxml + Cinematic.uss (letterbox, captions)
+  UI/Fonts/         Alfa Slab One + its OFL licence
   Art/              imported Roblox exports (mesh + textures)
   Audio/  Materials/  Prefabs/  Scenes/  Settings/  UI/
 Docs/               design doc + asset pipeline notes

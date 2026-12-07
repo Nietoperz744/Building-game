@@ -5,7 +5,7 @@
 
         <!-- ================= top left: the ledger card ================= -->
         <ui:VisualElement class="hud__corner hud__corner--left" picking-mode="Ignore">
-            <ui:VisualElement class="card" picking-mode="Ignore">
+            <ui:VisualElement class="card frame grid" picking-mode="Ignore">
                 <ui:Label text="CASH" class="label label--caps" picking-mode="Ignore" />
                 <ui:VisualElement class="row row--baseline" picking-mode="Ignore">
                     <ui:Label name="cash" text="0" class="value value--money" picking-mode="Ignore" />
@@ -39,7 +39,7 @@
 
         <!-- ================= top right: hands ================= -->
         <ui:VisualElement class="hud__corner hud__corner--right" picking-mode="Ignore">
-            <ui:VisualElement class="card card--compact" picking-mode="Ignore">
+            <ui:VisualElement class="card card--compact frame grid" picking-mode="Ignore">
                 <ui:VisualElement class="row row--split" picking-mode="Ignore">
                     <ui:Label text="IN HAND" class="label label--caps" picking-mode="Ignore" />
                     <ui:Label name="tool-quality" text="" class="label label--accent" picking-mode="Ignore" />
@@ -54,18 +54,27 @@
                 </ui:VisualElement>
                 <ui:VisualElement class="track" picking-mode="Ignore">
                     <ui:VisualElement name="carry-fill" class="track__fill" picking-mode="Ignore" />
+                    <ui:VisualElement class="track__tick track__tick--25" picking-mode="Ignore" />
+                    <ui:VisualElement class="track__tick track__tick--50" picking-mode="Ignore" />
+                    <ui:VisualElement class="track__tick track__tick--75" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- ================= centre: crosshair ================= -->
         <ui:VisualElement class="crosshair" picking-mode="Ignore">
-            <ui:VisualElement class="crosshair__dot" picking-mode="Ignore" />
+            <ui:VisualElement class="crosshair__marks" picking-mode="Ignore">
+                <ui:VisualElement class="crosshair__dot" picking-mode="Ignore" />
+                <ui:VisualElement class="crosshair__tick crosshair__tick--n" picking-mode="Ignore" />
+                <ui:VisualElement class="crosshair__tick crosshair__tick--s" picking-mode="Ignore" />
+                <ui:VisualElement class="crosshair__tick crosshair__tick--w" picking-mode="Ignore" />
+                <ui:VisualElement class="crosshair__tick crosshair__tick--e" picking-mode="Ignore" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <!-- ================= bottom: interact prompt ================= -->
         <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
-            <ui:VisualElement class="prompt__card" picking-mode="Ignore">
+            <ui:VisualElement class="prompt__card frame" picking-mode="Ignore">
                 <ui:VisualElement name="bonus-tag" class="tag tag--bonus" picking-mode="Ignore">
                     <ui:Label text="EXTRA WORK" class="tag__text" picking-mode="Ignore" />
                 </ui:VisualElement>

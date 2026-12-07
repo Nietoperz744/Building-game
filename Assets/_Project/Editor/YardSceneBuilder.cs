@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using BuildingGame.Building;
+using BuildingGame.Cinematics;
 using BuildingGame.Core;
 using BuildingGame.Economy;
 using BuildingGame.Electrical;
@@ -31,6 +32,7 @@ namespace BuildingGame.Editor
         private const string MultimeterPath = "Assets/_Project/Settings/Tool_Multimeter.asset";
         private const string CableReelPath = "Assets/_Project/Settings/Tool_CableReel.asset";
         private const string HudUxmlPath = "Assets/_Project/UI/Hud/Hud.uxml";
+        private const string CinematicUxmlPath = "Assets/_Project/UI/Cinematic/Cinematic.uxml";
         private const string PanelSettingsPath = "Assets/_Project/UI/Hud/HudPanelSettings.asset";
 
         [MenuItem("Building Game/Create Greybox Yard Scene")]
@@ -48,6 +50,7 @@ namespace BuildingGame.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             CreateSun();
+            ApplyEnvironment();
 
             var yard = new GameObject("Yard").transform;
             CreateGround(yard);
@@ -61,7 +64,8 @@ namespace BuildingGame.Editor
 
             var player = CreatePlayer();
             var systems = CreateGameSystems();
-            CreateHud(systems, player);
+            var hud = CreateHud(systems, player);
+            CreateCinematic(player, hud);
 
             EnsureFolder("Assets/_Project/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -93,9 +97,27 @@ namespace BuildingGame.Editor
         {
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 1.1f;
+            sun.intensity = 0.95f;
+            sun.color = new Color(1f, 0.96f, 0.90f);
             sun.shadows = LightShadows.Soft;
             sun.transform.SetPositionAndRotation(new Vector3(0f, 12f, 0f), Quaternion.Euler(48f, -35f, 0f));
+        }
+
+        /// <summary>
+        /// A little distance haze and a three-colour ambient. Without it the
+        /// flat-lit greybox reads as a test scene no matter how it plays.
+        /// </summary>
+        private static void ApplyEnvironment()
+        {
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.ExponentialSquared;
+            RenderSettings.fogDensity = 0.0065f;
+            RenderSettings.fogColor = new Color(0.72f, 0.78f, 0.80f);
+
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.62f, 0.70f, 0.78f);
+            RenderSettings.ambientEquatorColor = new Color(0.44f, 0.46f, 0.42f);
+            RenderSettings.ambientGroundColor = new Color(0.20f, 0.22f, 0.18f);
         }
 
         private static void CreateGround(Transform parent)
@@ -196,17 +218,32 @@ namespace BuildingGame.Editor
             var camera = cameraObject.AddComponent<Camera>();
             camera.nearClipPlane = 0.03f;
             camera.farClipPlane = 500f;
+            camera.fieldOfView = GameConstants.FieldOfView;
             cameraObject.AddComponent<AudioListener>();
+            cameraObject.AddComponent<FirstPersonCameraRig>();
 
             player.AddComponent<MaterialInventory>();
             player.AddComponent<CableSpool>();
             player.AddComponent<FirstPersonMotor>();
             player.AddComponent<FirstPersonLook>();
             player.AddComponent<PlayerInteractor>();
+            player.AddComponent<ToolBelt>();
             player.AddComponent<InputSystemPlayerInput>();
             player.AddComponent<PlayerInputDriver>();
 
             EnsureStarterTools();
+
+            var belt = player.GetComponent<ToolBelt>();
+            if (belt != null)
+            {
+                belt.Configure(new[]
+                {
+                    GetOrCreateHandSaw(),
+                    AssetDatabase.LoadAssetAtPath<ToolDefinition>(ScrewdriverPath),
+                    AssetDatabase.LoadAssetAtPath<ToolDefinition>(CableReelPath),
+                    AssetDatabase.LoadAssetAtPath<ToolDefinition>(MultimeterPath),
+                });
+            }
 
             var interactor = player.GetComponent<PlayerInteractor>();
             var so = new SerializedObject(interactor);
@@ -219,7 +256,15 @@ namespace BuildingGame.Editor
         private static GameObject CreateGameSystems()
         {
             var systems = new GameObject("Game");
-            systems.AddComponent<EconomyManager>();
+            var economy = systems.AddComponent<EconomyManager>();
+
+            // A little working capital on top of the mandatory loan, so the first
+            // month of a test session is not immediately bankrupt.
+            var so = new SerializedObject(economy);
+            var cash = so.FindProperty("cash");
+            if (cash != null) cash.floatValue = 2000f;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
             return systems;
         }
 
@@ -294,7 +339,7 @@ namespace BuildingGame.Editor
         /// Adds the HUD. Wrapped in a try/catch on purpose: a missing UI package
         /// or theme must never stop the greybox scene from being generated.
         /// </summary>
-        private static void CreateHud(GameObject systems, GameObject player)
+        private static UIDocument CreateHud(GameObject systems, GameObject player)
         {
             try
             {
@@ -302,7 +347,7 @@ namespace BuildingGame.Editor
                 if (uxml == null)
                 {
                     Debug.LogWarning("HUD: " + HudUxmlPath + " was not found, skipping the HUD.");
-                    return;
+                    return null;
                 }
 
                 var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
@@ -327,6 +372,8 @@ namespace BuildingGame.Editor
                 document.panelSettings = settings;
                 document.visualTreeAsset = uxml;
 
+                hudObject.AddComponent<PaperGrid>();
+
                 var controller = hudObject.AddComponent<HudController>();
                 controller.Bind(
                     systems != null ? systems.GetComponent<EconomyManager>() : null,
@@ -335,10 +382,49 @@ namespace BuildingGame.Editor
 
                 EditorUtility.SetDirty(controller);
                 EditorUtility.SetDirty(settings);
+                return document;
             }
             catch (System.Exception exception)
             {
                 Debug.LogWarning("HUD could not be created: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The opening shot sequence. It owns its own UIDocument so the letterbox
+        /// can sit over the HUD, and it hides the HUD while it plays.
+        /// </summary>
+        private static void CreateCinematic(GameObject player, UIDocument hud)
+        {
+            try
+            {
+                var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(CinematicUxmlPath);
+                if (uxml == null)
+                {
+                    Debug.LogWarning("Cinematic: " + CinematicUxmlPath + " was not found, skipping the intro.");
+                    return;
+                }
+
+                var cineObject = new GameObject("Cinematic");
+                var document = cineObject.AddComponent<UIDocument>();
+                document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+                document.visualTreeAsset = uxml;
+
+                var overlay = cineObject.AddComponent<CinematicOverlay>();
+                var cinematic = cineObject.AddComponent<OpeningCinematic>();
+
+                var camera = player != null ? player.GetComponentInChildren<Camera>(true) : null;
+                cinematic.Configure(camera,
+                    player != null ? player.GetComponent<PlayerInputDriver>() : null,
+                    hud, overlay);
+
+                EditorUtility.SetDirty(overlay);
+                EditorUtility.SetDirty(cinematic);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("Cinematic could not be created: " + exception.Message);
             }
         }
 
@@ -354,10 +440,18 @@ namespace BuildingGame.Editor
         // ------------------------------------------------------------------
 
         private static ToolDefinition GetOrCreateTool(string path, string displayName, ToolKind kind,
-            float workRate, float qualityMultiplier = 1f, bool powerTool = false)
+            float workRate, float qualityMultiplier = 1f, bool powerTool = false,
+            float actionInterval = GameConstants.WorkSwingSeconds)
         {
             var existing = AssetDatabase.LoadAssetAtPath<ToolDefinition>(path);
-            if (existing != null) return existing;
+            if (existing != null)
+            {
+                // Keep assets made by an earlier run in step with the tuning here.
+                existing.actionInterval = actionInterval;
+                existing.powerTool = powerTool;
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
 
             EnsureFolder("Assets/_Project/Settings");
 
@@ -368,6 +462,7 @@ namespace BuildingGame.Editor
             tool.workRate = workRate;
             tool.qualityMultiplier = qualityMultiplier;
             tool.powerTool = powerTool;
+            tool.actionInterval = actionInterval;
             AssetDatabase.CreateAsset(tool, path);
             AssetDatabase.SaveAssets();
             return tool;
@@ -375,9 +470,12 @@ namespace BuildingGame.Editor
 
         private static void EnsureStarterTools()
         {
-            GetOrCreateTool(ScrewdriverPath, "Screwdriver", ToolKind.Screwdriver, 1f);
-            GetOrCreateTool(MultimeterPath, "Multimeter", ToolKind.Multimeter, 0f);
-            GetOrCreateTool(CableReelPath, "Cable Reel", ToolKind.CableReel, 2f);
+            GetOrCreateTool(ScrewdriverPath, "Screwdriver", ToolKind.Screwdriver, 1f,
+                1f, false, 0.85f);
+            GetOrCreateTool(MultimeterPath, "Multimeter", ToolKind.Multimeter, 0f,
+                1f, false, 0.4f);
+            GetOrCreateTool(CableReelPath, "Cable Reel", ToolKind.CableReel, 2f,
+                1f, false, 1.4f);
         }
 
         private static ToolDefinition GetOrCreateHandSaw()
@@ -418,7 +516,8 @@ namespace BuildingGame.Editor
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             if (scenes.Exists(s => s.path == path)) return;
 
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
+            // Appended, never inserted: the main menu owns index 0.
+            scenes.Add(new EditorBuildSettingsScene(path, true));
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

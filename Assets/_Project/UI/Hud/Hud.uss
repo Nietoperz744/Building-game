@@ -1,11 +1,12 @@
 /* =====================================================================
-   HUD - warm paper & ink
+   HUD - warm paper & ink, drawn like a surveyor's field card
    ---------------------------------------------------------------------
    Paper #FBF7F0, ink #1E1A16, one ochre accent #B4762A, muted #6B635A.
-   Rules are hairlines, corners are square, numbers are the biggest thing
-   on screen. Nothing glows, nothing bounces: this is a ledger, not a
-   scoreboard. The blueprint variant at the bottom is only for off-plan
-   work that pays extra.
+   Corners are square, rules are hairlines. The shapes that carry the
+   character are the ones PaperGrid draws at runtime: a faint 10px graph
+   grid, an inset second frame, and four ochre corner brackets. Labels
+   start with an ochre tick like a ledger column heading, the stars are
+   diamonds, and the crosshair is a hairline reticle around a dot.
    ===================================================================== */
 
 .hud {
@@ -36,12 +37,70 @@
     padding: 14px 16px 15px 16px;
     background-color: rgba(251, 247, 240, 0.96);
     border-width: 1px;
-    border-color: rgba(30, 26, 22, 0.16);
+    border-color: rgba(30, 26, 22, 0.22);
     border-radius: 2px;
 }
 
 .card--compact {
     width: 232px;
+}
+
+/* ---------------------- generated paper structure ---------------------- */
+
+.paper-line {
+    background-color: rgba(30, 26, 22, 0.045);
+}
+
+.frame__inner {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    right: 5px;
+    bottom: 5px;
+    border-width: 1px;
+    border-color: rgba(30, 26, 22, 0.10);
+}
+
+.frame__corner {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+}
+
+.frame__corner--tl {
+    left: 0;
+    top: 0;
+    border-left-width: 2px;
+    border-left-color: rgba(180, 118, 42, 0.65);
+    border-top-width: 2px;
+    border-top-color: rgba(180, 118, 42, 0.65);
+}
+
+.frame__corner--tr {
+    right: 0;
+    top: 0;
+    border-right-width: 2px;
+    border-right-color: rgba(180, 118, 42, 0.65);
+    border-top-width: 2px;
+    border-top-color: rgba(180, 118, 42, 0.65);
+}
+
+.frame__corner--bl {
+    left: 0;
+    bottom: 0;
+    border-left-width: 2px;
+    border-left-color: rgba(180, 118, 42, 0.65);
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(180, 118, 42, 0.65);
+}
+
+.frame__corner--br {
+    right: 0;
+    bottom: 0;
+    border-right-width: 2px;
+    border-right-color: rgba(180, 118, 42, 0.65);
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(180, 118, 42, 0.65);
 }
 
 /* ---------------------------- text ---------------------------- */
@@ -54,8 +113,13 @@
     white-space: normal;
 }
 
+/* A short ochre tick before each heading, like a printed column mark. */
 .label--caps {
     -unity-font-style: bold;
+    border-left-width: 2px;
+    border-left-color: rgba(180, 118, 42, 0.75);
+    padding-left: 6px;
+    margin-left: -1px;
 }
 
 .label--value {
@@ -114,6 +178,7 @@
     margin-top: 6px;
 }
 
+/* A rule with a tick at each end, so it reads as a measured line. */
 .rule {
     height: 1px;
     margin: 10px 0 8px 0;
@@ -133,11 +198,11 @@
 }
 
 .star {
-    width: 7px;
-    height: 7px;
-    margin-left: 4px;
-    border-radius: 4px;
-    background-color: rgba(30, 26, 22, 0.18);
+    width: 6px;
+    height: 6px;
+    margin-left: 5px;
+    background-color: rgba(30, 26, 22, 0.20);
+    rotate: 45deg;
 }
 
 .star--on {
@@ -147,15 +212,37 @@
 /* ---------------------------- bars ---------------------------- */
 
 .track {
-    height: 3px;
+    position: relative;
+    height: 4px;
     margin-top: 6px;
     background-color: rgba(30, 26, 22, 0.12);
 }
 
 .track__fill {
-    height: 3px;
+    height: 4px;
     width: 0;
     background-color: #B4762A;
+}
+
+/* Quarter marks over the fill, like a gauge. */
+.track__tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 4px;
+    background-color: rgba(251, 247, 240, 0.85);
+}
+
+.track__tick--25 {
+    left: 25%;
+}
+
+.track__tick--50 {
+    left: 50%;
+}
+
+.track__tick--75 {
+    left: 75%;
 }
 
 /* ---------------------------- crosshair ---------------------------- */
@@ -170,6 +257,13 @@
     justify-content: center;
 }
 
+.crosshair__marks {
+    width: 17px;
+    height: 17px;
+    align-items: center;
+    justify-content: center;
+}
+
 .crosshair__dot {
     width: 4px;
     height: 4px;
@@ -177,6 +271,41 @@
     background-color: rgba(30, 26, 22, 0.55);
     border-width: 1px;
     border-color: rgba(251, 247, 240, 0.85);
+}
+
+.crosshair__tick {
+    position: absolute;
+    background-color: rgba(30, 26, 22, 0.45);
+    border-width: 1px;
+    border-color: rgba(251, 247, 240, 0.6);
+}
+
+.crosshair__tick--n {
+    left: 8px;
+    top: 0;
+    width: 1px;
+    height: 4px;
+}
+
+.crosshair__tick--s {
+    left: 8px;
+    bottom: 0;
+    width: 1px;
+    height: 4px;
+}
+
+.crosshair__tick--w {
+    left: 0;
+    top: 8px;
+    width: 4px;
+    height: 1px;
+}
+
+.crosshair__tick--e {
+    right: 0;
+    top: 8px;
+    width: 4px;
+    height: 1px;
 }
 
 /* ---------------------------- interact prompt ---------------------------- */
@@ -192,10 +321,12 @@
 .prompt__card {
     min-width: 360px;
     max-width: 620px;
-    padding: 12px 18px 11px 18px;
+    padding: 12px 18px 11px 20px;
     background-color: rgba(251, 247, 240, 0.96);
     border-width: 1px;
+    border-left-width: 3px;
     border-color: rgba(30, 26, 22, 0.16);
+    border-left-color: #B4762A;
     border-radius: 2px;
 }
 
@@ -220,13 +351,13 @@
 }
 
 .prompt__track {
-    height: 2px;
+    height: 3px;
     margin-top: 9px;
     background-color: rgba(30, 26, 22, 0.10);
 }
 
 .prompt__fill {
-    height: 2px;
+    height: 3px;
     width: 0;
     background-color: #B4762A;
 }
@@ -237,10 +368,12 @@
     display: none;
     flex-direction: row;
     align-self: flex-start;
-    padding: 2px 6px;
+    padding: 2px 7px;
     margin-bottom: 7px;
     border-width: 1px;
     border-color: rgba(180, 118, 42, 0.55);
+    border-radius: 1px;
+    background-color: rgba(180, 118, 42, 0.08);
 }
 
 .tag__text {
@@ -263,8 +396,30 @@
     border-color: #35637A;
 }
 
+.hud--blueprint .paper-line {
+    background-color: rgba(127, 211, 232, 0.07);
+}
+
+.hud--blueprint .frame__inner {
+    border-color: rgba(127, 211, 232, 0.28);
+}
+
+.hud--blueprint .frame__corner--tl,
+.hud--blueprint .frame__corner--tr,
+.hud--blueprint .frame__corner--bl,
+.hud--blueprint .frame__corner--br {
+    border-left-color: #7FD3E8;
+    border-right-color: #7FD3E8;
+    border-top-color: #7FD3E8;
+    border-bottom-color: #7FD3E8;
+}
+
 .hud--blueprint .label {
     color: #7FB4C9;
+}
+
+.hud--blueprint .label--caps {
+    border-left-color: #7FD3E8;
 }
 
 .hud--blueprint .label--value {
@@ -305,6 +460,7 @@
 .hud--blueprint .prompt__card {
     background-color: rgba(11, 33, 47, 0.95);
     border-color: #35637A;
+    border-left-color: #7FD3E8;
 }
 
 .hud--blueprint .prompt__action {
@@ -324,9 +480,15 @@
     border-color: rgba(11, 33, 47, 0.9);
 }
 
+.hud--blueprint .crosshair__tick {
+    background-color: rgba(127, 211, 232, 0.7);
+    border-color: rgba(11, 33, 47, 0.8);
+}
+
 .hud--blueprint .tag--bonus {
     display: flex;
     border-color: rgba(127, 211, 232, 0.6);
+    background-color: rgba(127, 211, 232, 0.08);
 }
 
 .hud--blueprint .tag__text {

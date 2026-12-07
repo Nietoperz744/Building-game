@@ -1,0 +1,17 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Cinematic.uss" />
+
+    <ui:VisualElement name="cine" class="cine" picking-mode="Ignore">
+        <ui:VisualElement name="veil" class="cine__veil" picking-mode="Ignore" />
+
+        <ui:VisualElement name="bar-top" class="cine__bar cine__bar--top" picking-mode="Ignore" />
+        <ui:VisualElement name="bar-bottom" class="cine__bar cine__bar--bottom" picking-mode="Ignore" />
+
+        <ui:VisualElement name="caption" class="caption" picking-mode="Ignore">
+            <ui:Label name="caption-eyebrow" text="" class="caption__eyebrow" picking-mode="Ignore" />
+            <ui:Label name="caption-line" text="" class="caption__line" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <ui:Label name="skip" text="SPACE   SKIP" class="cine__skip" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

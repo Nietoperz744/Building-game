@@ -1,0 +1,85 @@
+/* =====================================================================
+   OPENING CINEMATIC - letterbox over the yard
+   ---------------------------------------------------------------------
+   Two solid bars, a black veil the sequence fades, a caption block left of
+   frame and a quiet skip hint. Everything here is animated by script
+   (CinematicOverlay sets opacity, bar height and caption text), so the
+   stylesheet only owns the look.
+   ===================================================================== */
+
+.cine {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+}
+
+.cine__veil {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #0B0908;
+    opacity: 1;
+}
+
+/* 12.5% each side is a 2.39:1 frame on a 16:9 screen. */
+.cine__bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    background-color: #0B0908;
+}
+
+.cine__bar--top {
+    top: 0;
+}
+
+.cine__bar--bottom {
+    bottom: 0;
+}
+
+.caption {
+    position: absolute;
+    left: 64px;
+    bottom: 17%;
+    max-width: 720px;
+    opacity: 0;
+}
+
+.caption__eyebrow {
+    color: #C98B3C;
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 3px;
+    white-space: normal;
+    border-left-width: 2px;
+    border-left-color: #C98B3C;
+    padding-left: 10px;
+}
+
+.caption__line {
+    margin-top: 8px;
+    color: #FBF7F0;
+    font-size: 38px;
+    letter-spacing: 0.3px;
+    -unity-font-definition: url("../Fonts/AlfaSlabOne-Regular.ttf");
+    white-space: normal;
+}
+
+.cine__skip {
+    position: absolute;
+    right: 32px;
+    bottom: 20px;
+    color: rgba(251, 247, 240, 0.55);
+    font-size: 10px;
+    -unity-font-style: bold;
+    letter-spacing: 2.4px;
+    border-left-width: 2px;
+    border-left-color: rgba(201, 139, 60, 0.8);
+    padding-left: 7px;
+}

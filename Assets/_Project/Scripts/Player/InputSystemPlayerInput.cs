@@ -13,11 +13,11 @@ namespace BuildingGame.Player
     /// interactor.
     ///
     /// Movement is a 2D composite (WASD / arrows / left stick), look is the raw
-    /// mouse delta in pixels per frame, and everything else is a held button.
+    /// mouse delta in counts, 1-9 pick a tool and the wheel cycles the belt.
     /// </summary>
     public class InputSystemPlayerInput : MonoBehaviour, IPlayerInput
     {
-        [Tooltip("Multiplier on the raw mouse delta; the per-pixel feel is tuned in FirstPersonLook.")]
+        [Tooltip("Multiplier on the raw mouse delta. Sensitivity proper lives in FirstPersonLook.")]
         [SerializeField] private float mouseScale = 1f;
 
         private InputAction move;
@@ -25,8 +25,12 @@ namespace BuildingGame.Player
         private InputAction jump;
         private InputAction sprint;
         private InputAction interact;
+        private InputAction scroll;
+        private InputAction[] toolSlots;
 
         private bool jumpPressed;
+        private int toolSlotPressed;
+        private bool scrollLatched;
 
         public Vector2 Move => move.ReadValue<Vector2>();
 
@@ -36,7 +40,34 @@ namespace BuildingGame.Player
 
         public bool JumpPressed => jumpPressed;
 
+        public bool JumpHeld => jump.IsPressed();
+
         public bool InteractHeld => interact.IsPressed();
+
+        public int ToolSlotPressed => toolSlotPressed;
+
+        /// <summary>
+        /// One step per notch. Raw scroll stays above zero for several frames on
+        /// some mice, which without a latch cycles the whole belt on one click.
+        /// </summary>
+        public float ScrollDelta
+        {
+            get
+            {
+                float raw = scroll.ReadValue<Vector2>().y;
+
+                if (Mathf.Abs(raw) < 0.1f)
+                {
+                    scrollLatched = false;
+                    return 0f;
+                }
+
+                if (scrollLatched) return 0f;
+
+                scrollLatched = true;
+                return Mathf.Sign(raw);
+            }
+        }
 
         private void Awake()
         {
@@ -55,6 +86,7 @@ namespace BuildingGame.Player
 
             look = new InputAction("Look", InputActionType.Value, "<Mouse>/delta",
                 expectedControlType: "Vector2");
+            look.AddBinding("<Gamepad>/rightStick", processors: "scaleVector2(x=140,y=140)");
 
             jump = new InputAction("Jump", InputActionType.Button, "<Keyboard>/space");
             jump.AddBinding("<Gamepad>/buttonSouth");
@@ -68,22 +100,26 @@ namespace BuildingGame.Player
             interact.AddBinding("<Mouse>/leftButton");
             interact.AddBinding("<Gamepad>/buttonWest");
 
-            move.Enable();
-            look.Enable();
-            jump.Enable();
-            sprint.Enable();
-            interact.Enable();
+            scroll = new InputAction("Scroll", InputActionType.Value, "<Mouse>/scroll",
+                expectedControlType: "Vector2");
+
+            toolSlots = new InputAction[ToolBelt.SlotCount];
+            for (int i = 0; i < toolSlots.Length; i++)
+            {
+                int slot = i;
+                toolSlots[i] = new InputAction("Tool" + (i + 1), InputActionType.Button,
+                    "<Keyboard>/" + (i + 1));
+                toolSlots[i].performed += _ => toolSlotPressed = slot + 1;
+            }
+
+            EnableAll();
         }
 
         private void OnEnable()
         {
             // Awake may already have enabled them; Enable() is idempotent and this
             // covers a component that was disabled and re-enabled at runtime.
-            move?.Enable();
-            look?.Enable();
-            jump?.Enable();
-            sprint?.Enable();
-            interact?.Enable();
+            EnableAll();
         }
 
         private void OnDisable()
@@ -93,6 +129,12 @@ namespace BuildingGame.Player
             jump?.Disable();
             sprint?.Disable();
             interact?.Disable();
+            scroll?.Disable();
+
+            if (toolSlots != null)
+            {
+                for (int i = 0; i < toolSlots.Length; i++) toolSlots[i]?.Disable();
+            }
         }
 
         private void OnDestroy()
@@ -104,6 +146,27 @@ namespace BuildingGame.Player
             jump?.Dispose();
             sprint?.Dispose();
             interact?.Dispose();
+            scroll?.Dispose();
+
+            if (toolSlots != null)
+            {
+                for (int i = 0; i < toolSlots.Length; i++) toolSlots[i]?.Dispose();
+            }
+        }
+
+        private void EnableAll()
+        {
+            move?.Enable();
+            look?.Enable();
+            jump?.Enable();
+            sprint?.Enable();
+            interact?.Enable();
+            scroll?.Enable();
+
+            if (toolSlots != null)
+            {
+                for (int i = 0; i < toolSlots.Length; i++) toolSlots[i]?.Enable();
+            }
         }
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
@@ -114,6 +177,7 @@ namespace BuildingGame.Player
         public void Consume()
         {
             jumpPressed = false;
+            toolSlotPressed = 0;
         }
     }
 }

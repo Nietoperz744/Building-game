@@ -1,0 +1,91 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="MainMenu.uss" />
+
+    <ui:VisualElement name="menu" class="menu">
+
+        <!-- The yard sits behind this veil, dimmed so the paper card reads. -->
+        <ui:VisualElement class="menu__veil" picking-mode="Ignore" />
+
+        <ui:VisualElement class="stage">
+            <ui:VisualElement name="card" class="card frame grid">
+
+                <ui:Label text="PLOT 07" class="card__tab" picking-mode="Ignore" />
+
+                <ui:VisualElement class="seal" picking-mode="Ignore">
+                    <ui:Label text="V" class="seal__letter" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:Label text="PLOT 07  ·  EARLY SPRING" class="eyebrow" picking-mode="Ignore" />
+                <ui:Label name="title" text="The Valley" class="title" picking-mode="Ignore" />
+                <ui:Label class="lede"
+                    text="A neglected plot behind the treeline, a loan that starts today, and a cabin that has to become a resort. The brush comes out first."
+                    picking-mode="Ignore" />
+
+                <ui:VisualElement class="rule" picking-mode="Ignore" />
+
+                <ui:VisualElement class="actions">
+                    <ui:Button name="start" text="Start the job" class="action action--primary" />
+                    <ui:Button name="controls" text="How to play" class="action" />
+                    <ui:Button name="quit" text="Leave for today" class="action" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="foot">
+                    <ui:Label text="v0.1  ·  greybox prototype" class="foot__text" picking-mode="Ignore" />
+                    <ui:Label name="status" text="" class="foot__text foot__text--right" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Shown for a beat between the title and the yard -->
+        <ui:VisualElement name="briefing" class="briefing" picking-mode="Ignore">
+            <ui:Label text="DAY 1  ·  EARLY SPRING" class="eyebrow eyebrow--light" picking-mode="Ignore" />
+            <ui:Label text="Clear the three patches" class="briefing__title" picking-mode="Ignore" />
+            <ui:Label text="Brush, wood and stone, then the cabin frame behind it. The saw is already in your hand."
+                class="briefing__lede" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- Controls sheet -->
+        <ui:VisualElement name="sheet" class="sheet">
+            <ui:VisualElement class="sheet__card frame grid">
+                <ui:Label text="HOW TO PLAY" class="eyebrow" picking-mode="Ignore" />
+                <ui:Label text="Reading the yard" class="title title--small" picking-mode="Ignore" />
+                <ui:Label class="lede"
+                    text="Hold the button and the tool works at its own rhythm. Walk up to anything and the prompt tells you what you are about to do."
+                    picking-mode="Ignore" />
+
+                <ui:VisualElement class="rule" picking-mode="Ignore" />
+
+                <ui:VisualElement class="keys">
+                    <ui:VisualElement class="keys__row">
+                        <ui:Label text="Move" class="keys__key" picking-mode="Ignore" />
+                        <ui:Label text="W A S D  /  arrows" class="keys__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="keys__row keys__row--alt">
+                        <ui:Label text="Look" class="keys__key" picking-mode="Ignore" />
+                        <ui:Label text="mouse  /  right stick" class="keys__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="keys__row">
+                        <ui:Label text="Sprint" class="keys__key" picking-mode="Ignore" />
+                        <ui:Label text="shift" class="keys__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="keys__row keys__row--alt">
+                        <ui:Label text="Jump" class="keys__key" picking-mode="Ignore" />
+                        <ui:Label text="space  (hold to keep hopping)" class="keys__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="keys__row">
+                        <ui:Label text="Work" class="keys__key" picking-mode="Ignore" />
+                        <ui:Label text="hold left mouse  /  E" class="keys__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="keys__row keys__row--alt">
+                        <ui:Label text="Tools" class="keys__key" picking-mode="Ignore" />
+                        <ui:Label text="1  -  9  /  mouse wheel" class="keys__value" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Button name="back" text="Back" class="action action--primary action--back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>
