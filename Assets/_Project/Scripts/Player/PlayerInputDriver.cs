@@ -35,7 +35,7 @@ namespace BuildingGame.Player
             {
                 Debug.LogError(
                     $"{nameof(PlayerInputDriver)}: no {nameof(IPlayerInput)} found. " +
-                    "Add a LegacyPlayerInput (or another input source) to the player.", this);
+                    "Add an InputSystemPlayerInput (or another input source) to the player.", this);
                 enabled = false;
             }
         }

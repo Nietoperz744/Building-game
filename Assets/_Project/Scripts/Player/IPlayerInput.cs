@@ -4,9 +4,9 @@ namespace BuildingGame.Player
 {
     /// <summary>
     /// The only thing movement and interaction code is allowed to know about input.
-    /// Today a legacy Input Manager component implements it; later the Input System,
-    /// a rebinding layer or a Netcode owner-object can implement it without touching
-    /// the motor, the camera or the interactor.
+    /// <see cref="InputSystemPlayerInput"/> implements it today; a rebinding layer or
+    /// a Netcode owner-object can implement it without touching the motor, the
+    /// camera or the interactor.
     /// </summary>
     public interface IPlayerInput
     {

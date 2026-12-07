@@ -41,6 +41,31 @@ Netcode is intentionally **not** in `Packages/manifest.json` yet: the package
 version has to match the editor. Add it from Window → Package Manager when we
 reach milestone M5 (see the roadmap in the design doc).
 
+Input is the **Input System** package (`com.unity.inputsystem` 1.20.1) with
+`activeInputHandler: 1` in `ProjectSettings.asset`, so the legacy Input Manager
+is off. `InputSystemPlayerInput` builds its action map in code — no
+`.inputactions` asset to lose, and rebinding can be added later without touching
+the motor.
+
+## The map (where to build)
+
+A Unity "map" is just a scene, and a scene's contents are the **Hierarchy**
+window (Window → General → Hierarchy, `Ctrl+Shift+1`). The yard lives at
+`Assets/_Project/Scenes/Yard.unity`.
+
+Generate the first greybox from the menu bar: **Building Game → Create Greybox
+Yard Scene**. It writes `Scenes/Yard.unity`, adds it to the build settings and
+creates:
+
+- `Yard` — ground, fence, cabin blockout, three `ClearablePatch` cubes
+- `Player` — CharacterController, motor, look, Input System input, interactor,
+  inventory, with a `PlayerCamera` child at eye height
+- `Sun` — directional light
+
+`Building Game → Open Greybox Yard Scene` reopens it. The builder is a
+generator: re-running it replaces the scene, so hand-edited geometry belongs in
+a copy (or in prefabs).
+
 ## Layout
 
 ```
@@ -54,6 +79,8 @@ Assets/_Project/
     Contracts/      ContractDefinition (area / rooms / budget / deadline)
     Cooking/        PierogiRecipe (unlock by pierogi sold)
     Progression/    ProgressionState (tools, layers, rebirth)
+    Player/         input contract, Input System source, motor, look, driver
+  Editor/           editor-only tooling (greybox scene builder)
   Art/              imported Roblox exports (mesh + textures)
   Audio/  Materials/  Prefabs/  Scenes/  Settings/  UI/
 Docs/               design doc + asset pipeline notes
