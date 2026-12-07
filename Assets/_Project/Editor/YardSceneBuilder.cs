@@ -1,11 +1,17 @@
 using System.Collections.Generic;
 using System.IO;
+using BuildingGame.Building;
+using BuildingGame.Core;
+using BuildingGame.Economy;
+using BuildingGame.Electrical;
 using BuildingGame.Field;
 using BuildingGame.Player;
 using BuildingGame.Tools;
+using BuildingGame.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UIElements;
 
 namespace BuildingGame.Editor
 {
@@ -21,6 +27,11 @@ namespace BuildingGame.Editor
         private const string ScenePath = "Assets/_Project/Scenes/Yard.unity";
         private const string MaterialFolder = "Assets/_Project/Materials";
         private const string ToolPath = "Assets/_Project/Settings/Tool_HandSaw.asset";
+        private const string ScrewdriverPath = "Assets/_Project/Settings/Tool_Screwdriver.asset";
+        private const string MultimeterPath = "Assets/_Project/Settings/Tool_Multimeter.asset";
+        private const string CableReelPath = "Assets/_Project/Settings/Tool_CableReel.asset";
+        private const string HudUxmlPath = "Assets/_Project/UI/Hud/Hud.uxml";
+        private const string PanelSettingsPath = "Assets/_Project/UI/Hud/HudPanelSettings.asset";
 
         [MenuItem("Building Game/Create Greybox Yard Scene")]
         public static void CreateYardScene()
@@ -41,13 +52,16 @@ namespace BuildingGame.Editor
             var yard = new GameObject("Yard").transform;
             CreateGround(yard);
             CreateFence(yard);
-            CreateCabinBlockout(yard);
+            var cabin = CreateCabinBlockout(yard);
+            CreateWiringDemo(yard, cabin);
 
             CreatePatch(yard, "patch-01", new Vector3(-7f, 0f, -4f), 1, 40f, "branches", 12);
             CreatePatch(yard, "patch-02", new Vector3(7f, 0f, -4f), 2, 60f, "wood", 8);
             CreatePatch(yard, "patch-03", new Vector3(-7f, 0f, 6f), 3, 80f, "stone", 6);
 
             var player = CreatePlayer();
+            var systems = CreateGameSystems();
+            CreateHud(systems, player);
 
             EnsureFolder("Assets/_Project/Scenes");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -121,7 +135,7 @@ namespace BuildingGame.Editor
             }
         }
 
-        private static void CreateCabinBlockout(Transform parent)
+        private static GameObject CreateCabinBlockout(Transform parent)
         {
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
             body.name = "Cabin_Blockout";
@@ -129,6 +143,12 @@ namespace BuildingGame.Editor
             body.transform.position = new Vector3(0f, 1.6f, -10f);
             body.transform.localScale = new Vector3(8f, 3.2f, 7f);
             Paint(body, Mat("Cabin", new Color(0.55f, 0.50f, 0.44f)));
+
+            // The cabin is one buildable section, so the demo wiring has a layer to fill.
+            var section = body.AddComponent<BuildSection>();
+            section.Configure("cabin-01", 56f, 3);
+
+            return body;
         }
 
         private static void CreatePatch(Transform parent, string id, Vector3 position,
@@ -179,11 +199,14 @@ namespace BuildingGame.Editor
             cameraObject.AddComponent<AudioListener>();
 
             player.AddComponent<MaterialInventory>();
+            player.AddComponent<CableSpool>();
             player.AddComponent<FirstPersonMotor>();
             player.AddComponent<FirstPersonLook>();
             player.AddComponent<PlayerInteractor>();
             player.AddComponent<InputSystemPlayerInput>();
             player.AddComponent<PlayerInputDriver>();
+
+            EnsureStarterTools();
 
             var interactor = player.GetComponent<PlayerInteractor>();
             var so = new SerializedObject(interactor);
@@ -193,24 +216,173 @@ namespace BuildingGame.Editor
             return player;
         }
 
+        private static GameObject CreateGameSystems()
+        {
+            var systems = new GameObject("Game");
+            systems.AddComponent<EconomyManager>();
+            return systems;
+        }
+
+        /// <summary>
+        /// A working wiring example on the cabin: one panel, one breaker slot,
+        /// one socket and the run between them. Enough to pull cable, land cores,
+        /// screw the plate and test it with the multimeter.
+        /// </summary>
+        private static void CreateWiringDemo(Transform parent, GameObject cabin)
+        {
+            var section = cabin != null ? cabin.GetComponent<BuildSection>() : null;
+
+            var panelObject = new GameObject("BreakerPanel_Main");
+            panelObject.transform.SetParent(parent, false);
+            panelObject.transform.position = new Vector3(-2.4f, 1.7f, -6.4f);
+            panelObject.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+
+            var panelBody = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            panelBody.name = "PanelBody";
+            panelBody.transform.SetParent(panelObject.transform, false);
+            panelBody.transform.localScale = new Vector3(0.5f, 0.65f, 0.12f);
+            Paint(panelBody, Mat("PanelSteel", new Color(0.62f, 0.62f, 0.60f)));
+
+            var panel = panelObject.AddComponent<BreakerPanel>();
+            panel.SetSupply(GameConstants.SupplyKwTierOne, 6);
+
+            var slot = CreateFixture(panelObject.transform, "panel-slot-01", FixtureKind.PanelSlot, Vector3.zero);
+            var socket = CreateFixture(parent, "socket-01", FixtureKind.Socket, new Vector3(0.9f, 1.15f, -6.38f));
+
+            var runObject = new GameObject("CableRun_Room01");
+            runObject.transform.SetParent(parent, false);
+            // CableRun first: CableRunRenderer requires it, and a [DisallowMultipleComponent]
+            // script cannot be added twice.
+            var run = runObject.AddComponent<CableRun>();
+            runObject.AddComponent<CableRunRenderer>();
+            run.SetEnds(panelObject.transform, socket.transform);
+
+            var circuitObject = new GameObject("Circuit_Room01");
+            circuitObject.transform.SetParent(parent, false);
+            var circuit = circuitObject.AddComponent<ElectricalCircuit>();
+            circuit.Configure("room-01", CircuitKind.Room, section, panel, run, new[] { slot, socket });
+
+            var job = circuitObject.AddComponent<WiringJob>();
+            job.Bind(section, circuit);
+        }
+
+        private static WiringFixture CreateFixture(Transform parent, string id, FixtureKind kind, Vector3 position)
+        {
+            var fixtureObject = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            fixtureObject.name = "Fixture_" + id;
+
+            if (parent != null)
+            {
+                fixtureObject.transform.SetParent(parent, false);
+                fixtureObject.transform.localPosition = position;
+            }
+            else
+            {
+                fixtureObject.transform.position = position;
+            }
+
+            float size = kind == FixtureKind.PanelSlot ? 0.09f : 0.12f;
+            fixtureObject.transform.localScale = new Vector3(size, size, 0.04f);
+            Paint(fixtureObject, Mat("FixtureWhite", new Color(0.90f, 0.88f, 0.84f)));
+
+            var fixture = fixtureObject.AddComponent<WiringFixture>();
+            fixture.Configure(id, kind);
+            return fixture;
+        }
+
+        /// <summary>
+        /// Adds the HUD. Wrapped in a try/catch on purpose: a missing UI package
+        /// or theme must never stop the greybox scene from being generated.
+        /// </summary>
+        private static void CreateHud(GameObject systems, GameObject player)
+        {
+            try
+            {
+                var uxml = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(HudUxmlPath);
+                if (uxml == null)
+                {
+                    Debug.LogWarning("HUD: " + HudUxmlPath + " was not found, skipping the HUD.");
+                    return;
+                }
+
+                var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+                if (settings == null)
+                {
+                    EnsureFolder("Assets/_Project/UI/Hud");
+
+                    settings = ScriptableObject.CreateInstance<PanelSettings>();
+                    settings.name = "HudPanelSettings";
+                    settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+                    settings.referenceResolution = new Vector2Int(1920, 1080);
+                    settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+                    settings.match = 0.5f;
+                    settings.themeStyleSheet = FindDefaultRuntimeTheme();
+                    AssetDatabase.CreateAsset(settings, PanelSettingsPath);
+                }
+
+                if (settings.themeStyleSheet == null) settings.themeStyleSheet = FindDefaultRuntimeTheme();
+
+                var hudObject = new GameObject("HUD");
+                var document = hudObject.AddComponent<UIDocument>();
+                document.panelSettings = settings;
+                document.visualTreeAsset = uxml;
+
+                var controller = hudObject.AddComponent<HudController>();
+                controller.Bind(
+                    systems != null ? systems.GetComponent<EconomyManager>() : null,
+                    player != null ? player.GetComponent<PlayerInteractor>() : null,
+                    player != null ? player.GetComponent<MaterialInventory>() : null);
+
+                EditorUtility.SetDirty(controller);
+                EditorUtility.SetDirty(settings);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogWarning("HUD could not be created: " + exception.Message);
+            }
+        }
+
+        /// <summary>The runtime theme ships with the UI package, so find it instead of hard-coding a path.</summary>
+        private static ThemeStyleSheet FindDefaultRuntimeTheme()
+        {
+            var guids = AssetDatabase.FindAssets("DefaultRuntimeTheme t:ThemeStyleSheet");
+            if (guids == null || guids.Length == 0) return null;
+
+            return AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(AssetDatabase.GUIDToAssetPath(guids[0]));
+        }
+
         // ------------------------------------------------------------------
 
-        private static ToolDefinition GetOrCreateHandSaw()
+        private static ToolDefinition GetOrCreateTool(string path, string displayName, ToolKind kind,
+            float workRate, float qualityMultiplier = 1f, bool powerTool = false)
         {
-            var existing = AssetDatabase.LoadAssetAtPath<ToolDefinition>(ToolPath);
+            var existing = AssetDatabase.LoadAssetAtPath<ToolDefinition>(path);
             if (existing != null) return existing;
 
             EnsureFolder("Assets/_Project/Settings");
 
             var tool = ScriptableObject.CreateInstance<ToolDefinition>();
-            tool.displayName = "Hand Saw";
-            tool.kind = ToolKind.HandSaw;
+            tool.displayName = displayName;
+            tool.kind = kind;
             tool.tier = 0;
-            tool.workRate = 2.5f;
-            tool.qualityMultiplier = 1f;
-            AssetDatabase.CreateAsset(tool, ToolPath);
+            tool.workRate = workRate;
+            tool.qualityMultiplier = qualityMultiplier;
+            tool.powerTool = powerTool;
+            AssetDatabase.CreateAsset(tool, path);
             AssetDatabase.SaveAssets();
             return tool;
+        }
+
+        private static void EnsureStarterTools()
+        {
+            GetOrCreateTool(ScrewdriverPath, "Screwdriver", ToolKind.Screwdriver, 1f);
+            GetOrCreateTool(MultimeterPath, "Multimeter", ToolKind.Multimeter, 0f);
+            GetOrCreateTool(CableReelPath, "Cable Reel", ToolKind.CableReel, 2f);
+        }
+
+        private static ToolDefinition GetOrCreateHandSaw()
+        {
+            return GetOrCreateTool(ToolPath, "Hand Saw", ToolKind.HandSaw, 2.5f);
         }
 
         private static Material Mat(string name, Color color)

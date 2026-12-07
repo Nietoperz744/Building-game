@@ -48,6 +48,9 @@ namespace BuildingGame.Tools
         [Range(0.3f, 1.2f)]
         public float qualityMultiplier = 1f;
 
+        [Tooltip("Powered driver or reel: two screws per action instead of one.")]
+        public bool powerTool;
+
         [Tooltip("Layers this tool is designed for. Empty = usable anywhere at half rate.")]
         public BuildLayer[] efficientOn = new BuildLayer[0];
 

@@ -80,6 +80,40 @@ namespace BuildingGame.Core
         public const float MaxPitchAngle = 85f;
 
         // ------------------------------------------------------------------
+        // Wiring (design doc 12.4) - the identity mechanic
+        // ------------------------------------------------------------------
+        /// <summary>Screws per fixture. A three-socket room is ~18 screws in total.</summary>
+        public const int ScrewsPerSocket = 2;
+        public const int ScrewsPerSwitch = 2;
+        public const int ScrewsPerLamp = 2;
+        public const int ScrewsPerPanelSlot = 2;
+        public const int ScrewsPerJunction = 2;
+
+        /// <summary>Screws at the panel end of a run.</summary>
+        public const int ScrewsPerTermination = 4;
+
+        /// <summary>A run is measured, then this much is added for waste per cut.</summary>
+        public const float CableWasteFactor = 1.06f;
+
+        /// <summary>Cable on the reel the player starts with, in metres.</summary>
+        public const float CableSpoolCapacityMetres = 100f;
+
+        /// <summary>
+        /// Below this work quality a landed core may be on the wrong terminal.
+        /// Deterministic on purpose: same tool, same result, so bugs reproduce.
+        /// </summary>
+        public const float WireFaultQualityThreshold = 0.7f;
+
+        /// <summary>Mains supply per site tier, kW (design doc 8.1).</summary>
+        public const float SupplyKwTierOne = 10f;
+        public const float SupplyKwTierTwo = 25f;
+        public const float SupplyKwTierThree = 60f;
+        public const float SupplyKwTierFour = 150f;
+
+        /// <summary>Carried material units before the carry bar is full.</summary>
+        public const float CarryCapacityUnits = 40f;
+
+        // ------------------------------------------------------------------
         // Multiplayer
         // ------------------------------------------------------------------
         public const int MaxPlayers = 4;

@@ -1,0 +1,87 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Hud.uss" />
+
+    <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+
+        <!-- ================= top left: the ledger card ================= -->
+        <ui:VisualElement class="hud__corner hud__corner--left" picking-mode="Ignore">
+            <ui:VisualElement class="card" picking-mode="Ignore">
+                <ui:Label text="CASH" class="label label--caps" picking-mode="Ignore" />
+                <ui:VisualElement class="row row--baseline" picking-mode="Ignore">
+                    <ui:Label name="cash" text="0" class="value value--money" picking-mode="Ignore" />
+                    <ui:Label name="currency" text="zl" class="value value--unit" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="rule" picking-mode="Ignore" />
+
+                <ui:VisualElement class="row row--split" picking-mode="Ignore">
+                    <ui:Label text="TODAY" class="label label--caps" picking-mode="Ignore" />
+                    <ui:Label name="date" text="Day 1  -  Spring" class="label label--value" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="row row--split" picking-mode="Ignore">
+                    <ui:Label text="RATING" class="label label--caps" picking-mode="Ignore" />
+                    <ui:VisualElement name="stars" class="stars" picking-mode="Ignore">
+                        <ui:VisualElement class="star" picking-mode="Ignore" />
+                        <ui:VisualElement class="star" picking-mode="Ignore" />
+                        <ui:VisualElement class="star" picking-mode="Ignore" />
+                        <ui:VisualElement class="star" picking-mode="Ignore" />
+                        <ui:VisualElement class="star" picking-mode="Ignore" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="row row--split" picking-mode="Ignore">
+                    <ui:Label text="PIEROGI" class="label label--caps" picking-mode="Ignore" />
+                    <ui:Label name="pierogi" text="not selling" class="label label--value" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================= top right: hands ================= -->
+        <ui:VisualElement class="hud__corner hud__corner--right" picking-mode="Ignore">
+            <ui:VisualElement class="card card--compact" picking-mode="Ignore">
+                <ui:VisualElement class="row row--split" picking-mode="Ignore">
+                    <ui:Label text="IN HAND" class="label label--caps" picking-mode="Ignore" />
+                    <ui:Label name="tool-quality" text="" class="label label--accent" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="tool" text="Empty hands" class="value value--tool" picking-mode="Ignore" />
+
+                <ui:VisualElement class="rule rule--tight" picking-mode="Ignore" />
+
+                <ui:VisualElement class="row row--split" picking-mode="Ignore">
+                    <ui:Label text="CARRY" class="label label--caps" picking-mode="Ignore" />
+                    <ui:Label name="carry" text="0 / 40" class="label label--value" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:VisualElement class="track" picking-mode="Ignore">
+                    <ui:VisualElement name="carry-fill" class="track__fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- ================= centre: crosshair ================= -->
+        <ui:VisualElement class="crosshair" picking-mode="Ignore">
+            <ui:VisualElement class="crosshair__dot" picking-mode="Ignore" />
+        </ui:VisualElement>
+
+        <!-- ================= bottom: interact prompt ================= -->
+        <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+            <ui:VisualElement class="prompt__card" picking-mode="Ignore">
+                <ui:VisualElement name="bonus-tag" class="tag tag--bonus" picking-mode="Ignore">
+                    <ui:Label text="EXTRA WORK" class="tag__text" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:Label name="prompt-action" text="" class="prompt__action" picking-mode="Ignore" />
+
+                <ui:VisualElement class="row row--split row--prompt" picking-mode="Ignore">
+                    <ui:Label name="prompt-tool" text="" class="prompt__tool" picking-mode="Ignore" />
+                    <ui:Label text="HOLD LMB" class="prompt__hint" picking-mode="Ignore" />
+                </ui:VisualElement>
+
+                <ui:VisualElement class="prompt__track" picking-mode="Ignore">
+                    <ui:VisualElement name="prompt-fill" class="prompt__fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+    </ui:VisualElement>
+</ui:UXML>

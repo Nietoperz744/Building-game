@@ -66,6 +66,29 @@ creates:
 generator: re-running it replaces the scene, so hand-edited geometry belongs in
 a copy (or in prefabs).
 
+## Wiring and the HUD
+
+The electrics layer is built as it is wired: cable is a consumed length, every
+socket is landed and screwed, and a rushed landing can put the live on the
+neutral. The multimeter reads the circuit and names the fault instead of showing
+a number. One circuit drives one section's Electrics layer through `WiringJob`,
+so construction and electricity never import each other.
+
+```
+BreakerPanel (supply, slots)  ->  ElectricalCircuit (run, fixtures, faults)
+                                      |
+                                  WiringJob
+                                      |
+                            BuildSection.Electrics
+```
+
+The HUD is UI Toolkit: `Assets/_Project/UI/Hud/Hud.uxml` and `Hud.uss`, bound by
+`HudController` through `HudModel`. The greybox builder generates the document,
+its `PanelSettings` asset, a demo breaker panel, one socket and the run between
+them, plus a `Game` object holding `EconomyManager`.
+
+Details: [`Docs/WIRING_AND_UI.md`](Docs/WIRING_AND_UI.md).
+
 ## Layout
 
 ```
@@ -79,8 +102,12 @@ Assets/_Project/
     Contracts/      ContractDefinition (area / rooms / budget / deadline)
     Cooking/        PierogiRecipe (unlock by pierogi sold)
     Progression/    ProgressionState (tools, layers, rebirth)
+    Electrical/     CableSpool, CableRun, WiringFixture, ElectricalCircuit,
+                    BreakerPanel, Multimeter, WiringJob
+    UI/             HudModel, HudController
     Player/         input contract, Input System source, motor, look, driver
   Editor/           editor-only tooling (greybox scene builder)
+  UI/Hud/           Hud.uxml + Hud.uss (UI Toolkit, runtime HUD)
   Art/              imported Roblox exports (mesh + textures)
   Audio/  Materials/  Prefabs/  Scenes/  Settings/  UI/
 Docs/               design doc + asset pipeline notes

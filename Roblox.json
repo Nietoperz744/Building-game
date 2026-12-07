@@ -1,0 +1,61 @@
+{
+    "m_Id": "Roblox",
+    "m_ParentId": "",
+    "m_Entries": [
+        {
+            "identifier": {
+                "path": "Tools/View"
+            },
+            "combinations": [
+                {
+                    "m_KeyCode": 49,
+                    "m_Modifiers": 2
+                }
+            ]
+        },
+        {
+            "identifier": {
+                "path": "Tools/Move"
+            },
+            "combinations": [
+                {
+                    "m_KeyCode": 50,
+                    "m_Modifiers": 2
+                }
+            ]
+        },
+        {
+            "identifier": {
+                "path": "Tools/Rotate"
+            },
+            "combinations": [
+                {
+                    "m_KeyCode": 51,
+                    "m_Modifiers": 2
+                }
+            ]
+        },
+        {
+            "identifier": {
+                "path": "Tools/Scale"
+            },
+            "combinations": [
+                {
+                    "m_KeyCode": 52,
+                    "m_Modifiers": 2
+                }
+            ]
+        },
+        {
+            "identifier": {
+                "path": "Tools/Transform"
+            },
+            "combinations": [
+                {
+                    "m_KeyCode": 53,
+                    "m_Modifiers": 2
+                }
+            ]
+        }
+    ]
+}

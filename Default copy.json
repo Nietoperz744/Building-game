@@ -1,0 +1,17 @@
+{
+    "m_Id": "Default copy",
+    "m_ParentId": "",
+    "m_Entries": [
+        {
+            "identifier": {
+                "path": "Grid and Snap/Move Grid To Handle Position"
+            },
+            "combinations": [
+                {
+                    "m_KeyCode": 59,
+                    "m_Modifiers": 2
+                }
+            ]
+        }
+    ]
+}
