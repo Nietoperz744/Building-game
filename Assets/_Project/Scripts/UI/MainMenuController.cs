@@ -1,4 +1,5 @@
 using System.Collections;
+using BuildingGame.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
@@ -6,17 +7,20 @@ using UnityEngine.UIElements;
 namespace BuildingGame.UI
 {
     /// <summary>
-    /// The front door. One paper card over the yard, three choices, and a
-    /// one-line briefing before the scene loads so the first thing a new
-    /// player reads is what the job actually is.
+    /// The front door. One paper card over the yard, then a one-line briefing
+    /// before the yard loads so the first thing a new player reads is what the
+    /// job actually is. The settings sheet writes through <see cref="GameSettings"/>;
+    /// the player picks those values up when it spawns.
     ///
-    /// Keyboard works throughout: Tab or the arrows move between the actions,
-    /// Enter chooses, Escape closes the controls sheet.
+    /// Keyboard works throughout: Tab or the arrows move between controls,
+    /// Enter chooses, Escape closes the open sheet.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class MainMenuController : MonoBehaviour
     {
         public const string YardSceneName = "Yard";
+
+        private const float SensitivityStep = 0.1f;
 
         [SerializeField] private UIDocument document;
 
@@ -30,11 +34,21 @@ namespace BuildingGame.UI
         private VisualElement card;
         private VisualElement briefing;
         private VisualElement sheet;
+        private VisualElement settingsPanel;
+
         private Button startButton;
+        private Button settingsButton;
         private Button controlsButton;
         private Button quitButton;
         private Button backButton;
+        private Button settingsBackButton;
+        private Button sensitivityDownButton;
+        private Button sensitivityUpButton;
+        private Button invertButton;
+        private Button bobButton;
+
         private Label status;
+        private Label sensitivityValue;
 
         private bool busy;
 
@@ -44,6 +58,8 @@ namespace BuildingGame.UI
 
             UnityEngine.Cursor.lockState = CursorLockMode.None;
             UnityEngine.Cursor.visible = true;
+
+            GameSettings.Load();
         }
 
         // Start, not OnEnable: UIDocument builds its visual tree in its own
@@ -59,12 +75,20 @@ namespace BuildingGame.UI
             card = root.Q<VisualElement>("card");
             briefing = root.Q<VisualElement>("briefing");
             sheet = root.Q<VisualElement>("sheet");
+            settingsPanel = root.Q<VisualElement>("settings-panel");
 
             startButton = root.Q<Button>("start");
+            settingsButton = root.Q<Button>("settings-button");
             controlsButton = root.Q<Button>("controls");
             quitButton = root.Q<Button>("quit");
             backButton = root.Q<Button>("back");
+            settingsBackButton = root.Q<Button>("settings-back");
+            sensitivityDownButton = root.Q<Button>("sens-down");
+            sensitivityUpButton = root.Q<Button>("sens-up");
+            invertButton = root.Q<Button>("invert");
+            bobButton = root.Q<Button>("bob");
             status = root.Q<Label>("status");
+            sensitivityValue = root.Q<Label>("sens-value");
 
             if (startButton == null || card == null)
             {
@@ -74,15 +98,23 @@ namespace BuildingGame.UI
             }
 
             startButton.clicked += StartGame;
+            settingsButton.clicked += OpenSettings;
             controlsButton.clicked += OpenControls;
             quitButton.clicked += QuitGame;
             backButton.clicked += CloseControls;
+            settingsBackButton.clicked += CloseSettings;
+            sensitivityDownButton.clicked += LowerSensitivity;
+            sensitivityUpButton.clicked += RaiseSensitivity;
+            invertButton.clicked += ToggleInvert;
+            bobButton.clicked += ToggleHeadBob;
 
             // Escape has to work while a button holds focus, so listen on the way down.
             root.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
 
             SetBriefingVisible(false);
             SetSheetVisible(false);
+            SetSettingsVisible(false);
+            RefreshSettings();
             ReportMissingYard();
 
             StartCoroutine(FadeIn());
@@ -92,9 +124,15 @@ namespace BuildingGame.UI
         private void OnDestroy()
         {
             if (startButton != null) startButton.clicked -= StartGame;
+            if (settingsButton != null) settingsButton.clicked -= OpenSettings;
             if (controlsButton != null) controlsButton.clicked -= OpenControls;
             if (quitButton != null) quitButton.clicked -= QuitGame;
             if (backButton != null) backButton.clicked -= CloseControls;
+            if (settingsBackButton != null) settingsBackButton.clicked -= CloseSettings;
+            if (sensitivityDownButton != null) sensitivityDownButton.clicked -= LowerSensitivity;
+            if (sensitivityUpButton != null) sensitivityUpButton.clicked -= RaiseSensitivity;
+            if (invertButton != null) invertButton.clicked -= ToggleInvert;
+            if (bobButton != null) bobButton.clicked -= ToggleHeadBob;
 
             if (root != null) root.UnregisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
         }
@@ -154,8 +192,11 @@ namespace BuildingGame.UI
             SceneManager.LoadScene(YardSceneName);
         }
 
+        // ------------------------------------------------------------------
+
         private void OpenControls()
         {
+            SetSettingsVisible(false);
             SetSheetVisible(true);
             backButton?.Focus();
         }
@@ -166,9 +207,73 @@ namespace BuildingGame.UI
             controlsButton?.Focus();
         }
 
+        private void OpenSettings()
+        {
+            SetSheetVisible(false);
+            RefreshSettings();
+            SetSettingsVisible(true);
+            settingsBackButton?.Focus();
+        }
+
+        private void CloseSettings()
+        {
+            SetSettingsVisible(false);
+            settingsButton?.Focus();
+        }
+
+        private void LowerSensitivity()
+        {
+            GameSettings.LookSensitivity = GameSettings.LookSensitivity - SensitivityStep;
+            RefreshSettings();
+        }
+
+        private void RaiseSensitivity()
+        {
+            GameSettings.LookSensitivity = GameSettings.LookSensitivity + SensitivityStep;
+            RefreshSettings();
+        }
+
+        private void ToggleInvert()
+        {
+            GameSettings.InvertY = !GameSettings.InvertY;
+            RefreshSettings();
+        }
+
+        private void ToggleHeadBob()
+        {
+            GameSettings.HeadBob = !GameSettings.HeadBob;
+            RefreshSettings();
+        }
+
+        private void RefreshSettings()
+        {
+            if (sensitivityValue != null)
+            {
+                sensitivityValue.text = GameSettings.LookSensitivity.ToString("0.0") + "x";
+            }
+
+            SetToggle(invertButton, GameSettings.InvertY);
+            SetToggle(bobButton, GameSettings.HeadBob);
+        }
+
+        private static void SetToggle(Button button, bool on)
+        {
+            if (button == null) return;
+
+            button.text = on ? "ON" : "OFF";
+            button.EnableInClassList("settings__toggle--on", on);
+        }
+
         private void OnKeyDown(KeyDownEvent evt)
         {
             if (evt.keyCode != KeyCode.Escape) return;
+
+            if (settingsPanel != null && settingsPanel.style.display == DisplayStyle.Flex)
+            {
+                CloseSettings();
+                evt.StopPropagation();
+                return;
+            }
 
             if (sheet != null && sheet.style.display == DisplayStyle.Flex)
             {
@@ -188,6 +293,14 @@ namespace BuildingGame.UI
         private void SetSheetVisible(bool visible)
         {
             if (sheet != null) sheet.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void SetSettingsVisible(bool visible)
+        {
+            if (settingsPanel != null)
+            {
+                settingsPanel.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         private void ReportMissingYard()

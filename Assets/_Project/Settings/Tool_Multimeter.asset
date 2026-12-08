@@ -17,5 +17,6 @@ MonoBehaviour:
   tier: 0
   workRate: 0
   qualityMultiplier: 1
+  actionInterval: 0.4
   powerTool: 0
   efficientOn: 

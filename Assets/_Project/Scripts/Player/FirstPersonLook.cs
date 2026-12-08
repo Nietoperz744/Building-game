@@ -35,6 +35,9 @@ namespace BuildingGame.Player
 
         [SerializeField] private bool lockCursorOnStart = true;
 
+        [Tooltip("Pull sensitivity and invert from the title screen settings. Turn off to keep the Inspector values.")]
+        [SerializeField] private bool useSavedSettings = true;
+
         private Vector2 pending;
         private float pitch;
 
@@ -54,6 +57,12 @@ namespace BuildingGame.Player
 
         private void Start()
         {
+            if (useSavedSettings)
+            {
+                SetSensitivity(GameSettings.LookSensitivity);
+                SetInvertY(GameSettings.InvertY);
+            }
+
             if (lockCursorOnStart) SetCursorLocked(true);
         }
 

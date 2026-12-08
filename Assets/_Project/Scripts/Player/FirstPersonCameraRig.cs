@@ -26,6 +26,9 @@ namespace BuildingGame.Player
 
         [Header("Head bob")]
         [SerializeField] private bool bobEnabled = true;
+
+        [Tooltip("Apply the head-bob preference from the title screen settings.")]
+        [SerializeField] private bool useSavedSettings = true;
         [SerializeField] private float bobAmplitude = GameConstants.HeadBobAmplitude;
         [SerializeField] private float bobFrequency = GameConstants.HeadBobFrequency;
         [SerializeField] private float bobSideScale = GameConstants.HeadBobSideScale;
@@ -52,6 +55,8 @@ namespace BuildingGame.Player
         {
             if (targetCamera == null) targetCamera = GetComponent<Camera>();
             if (motor == null) motor = GetComponentInParent<FirstPersonMotor>();
+
+            if (useSavedSettings) bobEnabled = GameSettings.HeadBob;
 
             baseLocalPosition = transform.localPosition;
             lastBodyY = transform.parent != null ? transform.parent.position.y : transform.position.y;

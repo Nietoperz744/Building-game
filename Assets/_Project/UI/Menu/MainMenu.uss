@@ -376,3 +376,107 @@
     -unity-text-align: middle-right;
     padding-right: 4px;
 }
+
+/* ---------------------------- settings sheet ---------------------------- */
+
+.settings {
+    flex-direction: column;
+}
+
+.settings__row {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(30, 26, 22, 0.08);
+}
+
+.settings__row--alt {
+    background-color: rgba(30, 26, 22, 0.03);
+}
+
+.settings__label {
+    color: #1E1A16;
+    font-size: 15px;
+    -unity-font-style: bold;
+    letter-spacing: 0.2px;
+    border-left-width: 2px;
+    border-left-color: rgba(180, 118, 42, 0.75);
+    padding-left: 8px;
+}
+
+.settings__control {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings__step {
+    width: 30px;
+    height: 30px;
+    margin: 0 4px;
+    padding: 0;
+    background-color: rgba(251, 247, 240, 0.0);
+    background-image: none;
+    border-width: 1px;
+    border-color: rgba(30, 26, 22, 0.25);
+    border-radius: 2px;
+    color: #1E1A16;
+    font-size: 18px;
+    -unity-font-definition: url("../Fonts/AlfaSlabOne-Regular.ttf");
+    -unity-text-align: middle-center;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.settings__step:hover {
+    background-color: rgba(180, 118, 42, 0.10);
+    border-color: #B4762A;
+}
+
+.settings__step:focus {
+    border-color: #B4762A;
+}
+
+.settings__step:active {
+    background-color: rgba(180, 118, 42, 0.22);
+}
+
+.settings__value {
+    min-width: 58px;
+    color: #1E1A16;
+    font-size: 16px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.settings__toggle {
+    min-width: 76px;
+    height: 30px;
+    margin: 0;
+    padding: 0 10px;
+    background-color: rgba(251, 247, 240, 0.0);
+    background-image: none;
+    border-width: 1px;
+    border-color: rgba(30, 26, 22, 0.25);
+    border-radius: 2px;
+    color: #6B635A;
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 1.8px;
+    -unity-text-align: middle-center;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+}
+
+.settings__toggle:hover {
+    border-color: #B4762A;
+}
+
+.settings__toggle:focus {
+    border-color: #B4762A;
+}
+
+.settings__toggle--on {
+    background-color: #B4762A;
+    border-color: #B4762A;
+    color: #FBF7F0;
+}

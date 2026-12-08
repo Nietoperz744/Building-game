@@ -54,11 +54,21 @@ build order: `Scenes/MainMenu.unity` first, `Scenes/Yard.unity` second, so
 pressing Play in the editor (or launching a build) opens the title screen.
 
 `Building Game → Create Main Menu Scene` rebuilds only the menu. The menu is a
-paper card over a dim diorama of the plot, with three choices — *Start the job*,
-*How to play*, *Leave for today* — and a day-one briefing that says what the
-first job is before the yard loads. It is UI Toolkit like the HUD:
-`Assets/_Project/UI/Menu/MainMenu.uxml` + `MainMenu.uss`, driven by
-`MainMenuController`.
+paper card over a dim diorama of the plot, with four choices — *Play*,
+*Settings*, *How to play*, *Leave for today*. *Play* shows a day-one briefing,
+loads the yard and runs the opening cinematic; control comes back when the
+camera lands on the player.
+
+In the editor, `PlayModeStartup` points the play-mode start scene at the menu,
+so pressing Play always opens the title screen whichever scene tab is focused
+(toggle: **Building Game → Play From Main Menu**).
+
+*Settings* writes through `GameSettings` (PlayerPrefs): look sensitivity
+(0.1–4×), inverted vertical look and head bob. The player applies them on
+spawn, so a change takes effect the next time you play.
+
+It is UI Toolkit like the HUD: `Assets/_Project/UI/Menu/MainMenu.uxml` +
+`MainMenu.uss`, driven by `MainMenuController`.
 
 Display type is **Alfa Slab One** (SIL OFL, in `UI/Fonts/`), the closest open
 cousin of Cooper Black: heavy, rounded and warm, with body copy left in the
@@ -75,9 +85,9 @@ default face so it stays readable.
 | Use | hold LMB or E, at the tool's own cadence |
 | Tools | 1-9 on the belt, mouse wheel cycles |
 
-Look sensitivity is `FirstPersonLook.sensitivity` (0.1-4), a multiplier on
-`GameConstants.LookDegreesPerCount`. It is degrees per mouse *count*, not per
-pixel, so the feel does not change with frame rate.
+Look sensitivity is a multiplier on `GameConstants.LookDegreesPerCount`, set
+from the title screen and stored in `GameSettings`. It is degrees per mouse
+*count*, not per pixel, so the feel does not change with frame rate.
 
 ## The map (where to build)
 

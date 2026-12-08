@@ -24,7 +24,8 @@
                 <ui:VisualElement class="rule" picking-mode="Ignore" />
 
                 <ui:VisualElement class="actions">
-                    <ui:Button name="start" text="Start the job" class="action action--primary" />
+                    <ui:Button name="start" text="Play" class="action action--primary" />
+                    <ui:Button name="settings-button" text="Settings" class="action" />
                     <ui:Button name="controls" text="How to play" class="action" />
                     <ui:Button name="quit" text="Leave for today" class="action" />
                 </ui:VisualElement>
@@ -84,6 +85,42 @@
                 </ui:VisualElement>
 
                 <ui:Button name="back" text="Back" class="action action--primary action--back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- Settings sheet -->
+        <ui:VisualElement name="settings-panel" class="sheet">
+            <ui:VisualElement class="sheet__card frame grid">
+                <ui:Label text="SETTINGS" class="eyebrow" picking-mode="Ignore" />
+                <ui:Label text="How it feels" class="title title--small" picking-mode="Ignore" />
+                <ui:Label class="lede"
+                    text="Saved on this machine and applied the moment you spawn. Look speed is a multiplier on the default camera turn."
+                    picking-mode="Ignore" />
+
+                <ui:VisualElement class="rule" picking-mode="Ignore" />
+
+                <ui:VisualElement class="settings">
+                    <ui:VisualElement class="settings__row">
+                        <ui:Label text="Look sensitivity" class="settings__label" picking-mode="Ignore" />
+                        <ui:VisualElement class="settings__control">
+                            <ui:Button name="sens-down" text="-" class="settings__step" />
+                            <ui:Label name="sens-value" text="1.0x" class="settings__value" picking-mode="Ignore" />
+                            <ui:Button name="sens-up" text="+" class="settings__step" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings__row settings__row--alt">
+                        <ui:Label text="Invert vertical look" class="settings__label" picking-mode="Ignore" />
+                        <ui:Button name="invert" text="OFF" class="settings__toggle" />
+                    </ui:VisualElement>
+
+                    <ui:VisualElement class="settings__row">
+                        <ui:Label text="Head bob" class="settings__label" picking-mode="Ignore" />
+                        <ui:Button name="bob" text="ON" class="settings__toggle settings__toggle--on" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Button name="settings-back" text="Back" class="action action--primary action--back" />
             </ui:VisualElement>
         </ui:VisualElement>
 
