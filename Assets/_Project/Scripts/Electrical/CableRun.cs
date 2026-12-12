@@ -93,6 +93,7 @@ namespace BuildingGame.Electrical
         {
             polyline.Clear();
             Length = 0f;
+            samplesPerSpan = Mathf.Clamp(samplesPerSpan, 2, 24);
 
             Vector3 panel = panelEnd != null ? panelEnd.position : transform.position;
             Vector3 room = roomEnd != null ? roomEnd.position : transform.position + transform.forward;
