@@ -124,6 +124,11 @@ namespace BuildingGame.Player
 
         private void OnDisable()
         {
+            // Do not replay one-shot inputs after a pause or component toggle.
+            jumpPressed = false;
+            toolSlotPressed = 0;
+            scrollLatched = false;
+
             move?.Disable();
             look?.Disable();
             jump?.Disable();
