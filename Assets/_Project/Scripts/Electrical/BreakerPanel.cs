@@ -31,7 +31,7 @@ namespace BuildingGame.Electrical
         public int Slots => slots;
         public IReadOnlyList<ElectricalCircuit> Circuits => circuits;
 
-        public int UsedSlots => circuits.Count;
+        public int UsedSlots => circuits != null ? circuits.Count : 0;
         public bool IsFull => circuits.Count >= slots;
 
         /// <summary>Everything wired and plugged in, whether it fits or not.</summary>
@@ -84,6 +84,7 @@ namespace BuildingGame.Electrical
         private void Awake()
         {
             if (circuits == null) circuits = new List<ElectricalCircuit>();
+            else circuits.RemoveAll(circuit => circuit == null);
         }
 
         private void Start()
@@ -123,16 +124,20 @@ namespace BuildingGame.Electrical
         public void Allocate()
         {
             float used = 0f;
+            int assignedSlots = 0;
 
             for (int i = 0; i < circuits.Count; i++)
             {
                 var circuit = circuits[i];
                 if (circuit == null) continue;
 
+                bool hasSlot = assignedSlots < Mathf.Max(0, slots);
+                assignedSlots++;
+
                 bool fits = used + circuit.DrawKw <= supplyKw + 0.0001f;
                 bool ready = circuit.WiringComplete && circuit.HasBreaker;
 
-                circuit.SetEnergised(ready && fits);
+                circuit.SetEnergised(hasSlot && ready && fits);
 
                 if (circuit.Energised) used += circuit.DrawKw;
             }
