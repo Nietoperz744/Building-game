@@ -190,14 +190,26 @@ namespace BuildingGame.Electrical
         private void Awake()
         {
             BindFixtures();
+            BindRun();
 
             if (panel != null) panel.Attach(this);
+        }
+
+        private void OnDestroy()
+        {
+            if (run != null) run.Changed -= OnRunChanged;
+            if (panel != null) panel.Detach(this);
         }
 
         /// <summary>Used by the greybox builder and by prefabs.</summary>
         public void Configure(string id, CircuitKind circuitKind, BuildSection owningSection,
             BreakerPanel breakerPanel, CableRun cableRun, WiringFixture[] wiringFixtures)
         {
+            // AddComponent invokes Awake before scene builders can call Configure.
+            // Rebind explicitly so runtime-created circuits join their panel too.
+            if (panel != null && panel != breakerPanel) panel.Detach(this);
+            if (run != null) run.Changed -= OnRunChanged;
+
             circuitId = id;
             kind = circuitKind;
             section = owningSection;
@@ -206,6 +218,18 @@ namespace BuildingGame.Electrical
             fixtures = wiringFixtures ?? new WiringFixture[0];
 
             BindFixtures();
+            BindRun();
+            if (panel != null) panel.Attach(this);
+        }
+
+        private void BindRun()
+        {
+            if (run != null) run.Changed += OnRunChanged;
+        }
+
+        private void OnRunChanged()
+        {
+            NotifyChanged();
         }
 
         private void BindFixtures()
