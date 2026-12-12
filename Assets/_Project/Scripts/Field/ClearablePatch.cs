@@ -49,7 +49,7 @@ namespace BuildingGame.Field
 
             if (tool == null) return "Equip a tool";
 
-            if (!IsClearingTool(tool.kind))
+            if (!CanClearWith(tool.kind))
                 return $"{tool.displayName} cannot clear overgrowth {overgrowthLevel}";
 
             return $"Clear overgrowth {overgrowthLevel}  ({tool.displayName})  {Progress01:P0}";
@@ -57,7 +57,7 @@ namespace BuildingGame.Field
 
         public bool CanInteract(ToolDefinition tool)
         {
-            return !IsCleared && tool != null && IsClearingTool(tool.kind);
+            return !IsCleared && tool != null && CanClearWith(tool.kind);
         }
 
         public void Interact(PlayerInteractor player, ToolDefinition tool)
@@ -100,29 +100,32 @@ namespace BuildingGame.Field
             var inventory = player != null ? player.GetComponentInParent<MaterialInventory>() : null;
             if (inventory == null) return;
 
+            if (drops == null) return;
+
             for (int i = 0; i < drops.Length; i++)
             {
                 inventory.Add(drops[i].materialId, drops[i].amount);
             }
         }
 
-        /// <summary>Which tools can work this patch at all.</summary>
-        public static bool IsClearingTool(ToolKind kind)
+        /// <summary>Matches the tool tier described by the overgrowth level.</summary>
+        private bool CanClearWith(ToolKind kind)
         {
-            switch (kind)
-            {
-                case ToolKind.Axe:
-                case ToolKind.HandSaw:
-                case ToolKind.Chainsaw:
-                case ToolKind.CircularSaw:
-                case ToolKind.Excavator:
-                case ToolKind.Harvester:
-                case ToolKind.WoodChipper:
-                case ToolKind.Shovel:
-                    return true;
-                default:
-                    return false;
-            }
+            if (overgrowthLevel <= 3) return kind == ToolKind.Axe;
+            if (overgrowthLevel <= 6) return kind == ToolKind.HandSaw || kind == ToolKind.CircularSaw;
+            if (overgrowthLevel <= 8) return kind == ToolKind.Chainsaw;
+
+            return kind == ToolKind.Excavator
+                   || kind == ToolKind.Harvester
+                   || kind == ToolKind.WoodChipper;
         }
+
+#if UNITY_EDITOR
+        private void OnValidate()
+        {
+            overgrowthLevel = Mathf.Clamp(overgrowthLevel, 1, 10);
+            requiredWork = Mathf.Max(0.01f, requiredWork);
+        }
+#endif
     }
 }
