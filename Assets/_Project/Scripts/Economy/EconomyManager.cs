@@ -115,8 +115,9 @@ namespace BuildingGame.Economy
         public bool AdvanceDay()
         {
             day++;
-            if (day % Core.GameConstants.DaysPerSeason != 0) return false;
+            if (day <= Core.GameConstants.DaysPerSeason) return false;
 
+            day = 1;
             season = (Season)(((int)season + 1) % Core.GameConstants.SeasonsPerYear);
             return true;
         }
