@@ -106,6 +106,9 @@ namespace BuildingGame.Player
             InputEnabled = enabledState;
             if (motor != null) motor.SetInputEnabled(enabledState);
 
+            // Discard one-shot actions queued while a menu or cinematic had control.
+            if (!enabledState) input?.Consume();
+
             if (look != null)
             {
                 look.SetCursorLocked(enabledState);
