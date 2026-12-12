@@ -98,15 +98,15 @@ namespace BuildingGame.UI
             }
 
             startButton.clicked += StartGame;
-            settingsButton.clicked += OpenSettings;
-            controlsButton.clicked += OpenControls;
-            quitButton.clicked += QuitGame;
-            backButton.clicked += CloseControls;
-            settingsBackButton.clicked += CloseSettings;
-            sensitivityDownButton.clicked += LowerSensitivity;
-            sensitivityUpButton.clicked += RaiseSensitivity;
-            invertButton.clicked += ToggleInvert;
-            bobButton.clicked += ToggleHeadBob;
+            if (settingsButton != null) settingsButton.clicked += OpenSettings;
+            if (controlsButton != null) controlsButton.clicked += OpenControls;
+            if (quitButton != null) quitButton.clicked += QuitGame;
+            if (backButton != null) backButton.clicked += CloseControls;
+            if (settingsBackButton != null) settingsBackButton.clicked += CloseSettings;
+            if (sensitivityDownButton != null) sensitivityDownButton.clicked += LowerSensitivity;
+            if (sensitivityUpButton != null) sensitivityUpButton.clicked += RaiseSensitivity;
+            if (invertButton != null) invertButton.clicked += ToggleInvert;
+            if (bobButton != null) bobButton.clicked += ToggleHeadBob;
 
             // Escape has to work while a button holds focus, so listen on the way down.
             root.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
