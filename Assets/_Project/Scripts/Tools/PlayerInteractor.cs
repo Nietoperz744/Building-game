@@ -148,7 +148,7 @@ namespace BuildingGame.Tools
 
             // Keep what the player is already looking at unless something is
             // genuinely closer: a few centimetres is noise, not a target change.
-            if (CurrentTarget != null && !ReferenceEquals(best, CurrentTarget) &&
+            if (best != null && CurrentTarget != null && !ReferenceEquals(best, CurrentTarget) &&
                 bestDistance + targetStickiness > currentDistance)
             {
                 return;
