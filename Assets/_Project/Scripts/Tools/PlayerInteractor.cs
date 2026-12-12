@@ -126,6 +126,7 @@ namespace BuildingGame.Tools
 
             IInteractable best = null;
             float bestDistance = float.MaxValue;
+            float currentTargetDistance = float.MaxValue;
 
             for (int i = 0; i < count; i++)
             {
@@ -139,6 +140,9 @@ namespace BuildingGame.Tools
                 var candidate = ResolveInteractable(hit.collider);
                 if (candidate == null) continue;
 
+                if (ReferenceEquals(candidate, CurrentTarget) && hit.distance < currentTargetDistance)
+                    currentTargetDistance = hit.distance;
+
                 if (hit.distance < bestDistance)
                 {
                     bestDistance = hit.distance;
@@ -149,7 +153,8 @@ namespace BuildingGame.Tools
             // Keep what the player is already looking at unless something is
             // genuinely closer: a few centimetres is noise, not a target change.
             if (best != null && CurrentTarget != null && !ReferenceEquals(best, CurrentTarget) &&
-                bestDistance + targetStickiness > currentDistance)
+                currentTargetDistance < float.MaxValue &&
+                bestDistance + targetStickiness > currentTargetDistance)
             {
                 return;
             }
