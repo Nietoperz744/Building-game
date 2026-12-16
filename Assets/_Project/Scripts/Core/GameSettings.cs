@@ -3,8 +3,8 @@ using UnityEngine;
 namespace BuildingGame.Core
 {
     /// <summary>
-    /// The preferences the title screen owns: look sensitivity, inverted
-    /// vertical look and head bob. They live in PlayerPrefs for now and are
+    /// The preferences the title screen owns: look sensitivity, field of view,
+    /// inverted vertical look and head bob. They live in PlayerPrefs for now and are
     /// read when the player spawns, so a menu change applies to the next load.
     /// One place, so a real save file can take over without touching the menu
     /// or the player scripts.
