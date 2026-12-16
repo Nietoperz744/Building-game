@@ -21,6 +21,7 @@ namespace BuildingGame.UI
         public const string YardSceneName = "Yard";
 
         private const float SensitivityStep = 0.1f;
+        private const float FieldOfViewStep = GameConstants.FieldOfViewStep;
 
         [SerializeField] private UIDocument document;
 
@@ -44,11 +45,14 @@ namespace BuildingGame.UI
         private Button settingsBackButton;
         private Button sensitivityDownButton;
         private Button sensitivityUpButton;
+        private Button fieldOfViewDownButton;
+        private Button fieldOfViewUpButton;
         private Button invertButton;
         private Button bobButton;
 
         private Label status;
         private Label sensitivityValue;
+        private Label fieldOfViewValue;
 
         private bool busy;
 
@@ -85,10 +89,13 @@ namespace BuildingGame.UI
             settingsBackButton = root.Q<Button>("settings-back");
             sensitivityDownButton = root.Q<Button>("sens-down");
             sensitivityUpButton = root.Q<Button>("sens-up");
+            fieldOfViewDownButton = root.Q<Button>("fov-down");
+            fieldOfViewUpButton = root.Q<Button>("fov-up");
             invertButton = root.Q<Button>("invert");
             bobButton = root.Q<Button>("bob");
             status = root.Q<Label>("status");
             sensitivityValue = root.Q<Label>("sens-value");
+            fieldOfViewValue = root.Q<Label>("fov-value");
 
             if (startButton == null || card == null)
             {
@@ -105,6 +112,8 @@ namespace BuildingGame.UI
             settingsBackButton.clicked += CloseSettings;
             sensitivityDownButton.clicked += LowerSensitivity;
             sensitivityUpButton.clicked += RaiseSensitivity;
+            fieldOfViewDownButton.clicked += LowerFieldOfView;
+            fieldOfViewUpButton.clicked += RaiseFieldOfView;
             invertButton.clicked += ToggleInvert;
             bobButton.clicked += ToggleHeadBob;
 
@@ -131,6 +140,8 @@ namespace BuildingGame.UI
             if (settingsBackButton != null) settingsBackButton.clicked -= CloseSettings;
             if (sensitivityDownButton != null) sensitivityDownButton.clicked -= LowerSensitivity;
             if (sensitivityUpButton != null) sensitivityUpButton.clicked -= RaiseSensitivity;
+            if (fieldOfViewDownButton != null) fieldOfViewDownButton.clicked -= LowerFieldOfView;
+            if (fieldOfViewUpButton != null) fieldOfViewUpButton.clicked -= RaiseFieldOfView;
             if (invertButton != null) invertButton.clicked -= ToggleInvert;
             if (bobButton != null) bobButton.clicked -= ToggleHeadBob;
 
@@ -233,6 +244,18 @@ namespace BuildingGame.UI
             RefreshSettings();
         }
 
+        private void LowerFieldOfView()
+        {
+            GameSettings.FieldOfView = GameSettings.FieldOfView - FieldOfViewStep;
+            RefreshSettings();
+        }
+
+        private void RaiseFieldOfView()
+        {
+            GameSettings.FieldOfView = GameSettings.FieldOfView + FieldOfViewStep;
+            RefreshSettings();
+        }
+
         private void ToggleInvert()
         {
             GameSettings.InvertY = !GameSettings.InvertY;
@@ -250,6 +273,11 @@ namespace BuildingGame.UI
             if (sensitivityValue != null)
             {
                 sensitivityValue.text = GameSettings.LookSensitivity.ToString("0.0") + "x";
+            }
+
+            if (fieldOfViewValue != null)
+            {
+                fieldOfViewValue.text = GameSettings.FieldOfView.ToString("0") + "°";
             }
 
             SetToggle(invertButton, GameSettings.InvertY);
