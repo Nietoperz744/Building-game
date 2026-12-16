@@ -56,7 +56,11 @@ namespace BuildingGame.Player
             if (targetCamera == null) targetCamera = GetComponent<Camera>();
             if (motor == null) motor = GetComponentInParent<FirstPersonMotor>();
 
-            if (useSavedSettings) bobEnabled = GameSettings.HeadBob;
+            if (useSavedSettings)
+            {
+                bobEnabled = GameSettings.HeadBob;
+                baseFieldOfView = GameSettings.FieldOfView;
+            }
 
             baseLocalPosition = transform.localPosition;
             lastBodyY = transform.parent != null ? transform.parent.position.y : transform.position.y;
