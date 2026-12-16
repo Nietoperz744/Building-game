@@ -123,7 +123,7 @@
                         <ui:Button name="invert" text="OFF" class="settings__toggle" />
                     </ui:VisualElement>
 
-                    <ui:VisualElement class="settings__row">
+                    <ui:VisualElement class="settings__row settings__row--alt">
                         <ui:Label text="Head bob" class="settings__label" picking-mode="Ignore" />
                         <ui:Button name="bob" text="ON" class="settings__toggle settings__toggle--on" />
                     </ui:VisualElement>
