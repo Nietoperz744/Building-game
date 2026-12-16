@@ -27,7 +27,7 @@ namespace BuildingGame.Player
         [Header("Head bob")]
         [SerializeField] private bool bobEnabled = true;
 
-        [Tooltip("Apply the head-bob preference from the title screen settings.")]
+        [Tooltip("Apply saved camera preferences from the title screen settings.")]
         [SerializeField] private bool useSavedSettings = true;
         [SerializeField] private float bobAmplitude = GameConstants.HeadBobAmplitude;
         [SerializeField] private float bobFrequency = GameConstants.HeadBobFrequency;
@@ -152,7 +152,11 @@ namespace BuildingGame.Player
         {
             if (targetCamera == null) return;
 
-            float target = motor != null && motor.IsSprinting ? sprintFieldOfView : baseFieldOfView;
+            float sprintOffset = sprintFieldOfView - GameConstants.FieldOfView;
+            float target = motor != null && motor.IsSprinting
+                ? Mathf.Clamp(baseFieldOfView + sprintOffset,
+                    GameConstants.FieldOfViewMin, GameConstants.FieldOfViewMax)
+                : baseFieldOfView;
             float blend = 1f - Mathf.Exp(-dt / Mathf.Max(0.02f, fieldOfViewLerpSeconds));
 
             currentFieldOfView = Mathf.Lerp(currentFieldOfView, target, blend);
