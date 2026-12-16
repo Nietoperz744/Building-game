@@ -108,6 +108,9 @@ namespace BuildingGame.Core
         // Camera feel
         // ------------------------------------------------------------------
         public const float FieldOfView = 72f;
+        public const float FieldOfViewMin = 60f;
+        public const float FieldOfViewMax = 100f;
+        public const float FieldOfViewStep = 2f;
         public const float SprintFieldOfView = 78f;
         public const float FieldOfViewLerpSeconds = 0.18f;
         public const float HeadBobAmplitude = 0.018f;
