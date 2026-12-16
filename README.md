@@ -64,8 +64,9 @@ so pressing Play always opens the title screen whichever scene tab is focused
 (toggle: **Building Game → Play From Main Menu**).
 
 *Settings* writes through `GameSettings` (PlayerPrefs): look sensitivity
-(0.1–4×), inverted vertical look and head bob. The player applies them on
-spawn, so a change takes effect the next time you play.
+(0.1–4×), field of view (60–100°), inverted vertical look and head bob. The
+camera applies the saved field of view on spawn; sprinting adds the existing
+small FOV push on top when there is room below the selected maximum.
 
 It is UI Toolkit like the HUD: `Assets/_Project/UI/Menu/MainMenu.uxml` +
 `MainMenu.uss`, driven by `MainMenuController`.
